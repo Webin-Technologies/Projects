@@ -58,6 +58,10 @@ Requirements: Node.js 20+, Java 17+, Maven 3.9+, PostgreSQL 15+ (DB suite), JMet
 - APPIUM_URL defaults to http://127.0.0.1:4723; ANDROID_APP_PATH is optional.
 - JMeter host, port, threads, rampup and duration are configurable.
 
+## Automated multi-format reporting
+
+See [Reporting Guide](reports/README.md). The report generator produces individual Word, PDF and Excel reports for each suite plus consolidated reports. Excel includes summary, test-level details, performance metrics and charts. CI collects JUnit XML and generates downloadable report artifacts. Manual/mobile outcomes must be entered from real execution evidence using `reports/manual-execution-template.csv`. JMeter metrics are included only when a real JTL file is supplied. Missing test artifacts are labelled NOT RUN, never PASS.
+
 ## Evidence and limitations
 
 Attach console output, JUnit XML, Playwright HTML report, JMeter JTL/HTML dashboard, database logs and device details. Update reports/TEST_EXECUTION_REPORT.md only from actual results. A green workflow proves only the suites executed by that workflow. The mobile project has no real APK/IPA; the Android example is an Appium session smoke test and iOS is manual checklist only. The sample API uses in-memory product data; the PostgreSQL suite is a separate database-testing lab and is not the API persistence layer. Performance tests are deliberately not run automatically in shared CI.
