@@ -207,6 +207,68 @@ def write_xlsx(path,cases,suites,perf,samples):
         sh.sheet_view.showGridLines=False
     w.save(path)
 
+
+def write_html(path, cases, suites, perf, samples, metadata, charts):
+    """Create a browser-viewable interactive QA report dashboard."""
+    payload = json.dumps({"metadata": metadata, "suites": suites, "performance": perf,
+                          "cases": cases, "samples": samples,
+                          "charts": {k: Path(v).name for k, v in charts.items()}},
+                         ensure_ascii=False).replace("</", "<\\/")
+    template = """<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webin Technologies | QA Execution Reports</title>
+<style>
+:root{--navy:#17365d;--ink:#1e293b;--muted:#64748b;--line:#dbe3ed;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:linear-gradient(120deg,#102b4e,#245b91);color:white;padding:30px max(20px,calc((100% - 1180px)/2))}
+header h1{margin:0;font-size:28px}main{max-width:1180px;margin:24px auto;padding:0 18px}
+.meta,.panel,.metric{background:white;border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 24px;color:var(--muted);font-size:13px}
+h2{font-size:20px;color:var(--navy);margin:0 0 12px}.cards,.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.metric small{display:block;color:var(--muted)}.metric strong{font-size:25px;color:var(--navy)}
+.suite{background:white;border:1px solid var(--line);border-radius:10px;padding:14px}.suite h3{margin:0;color:var(--navy)}
+.suite p{margin:5px 0;color:var(--muted);font-size:13px}
+.scroll{overflow:auto;max-height:540px;border:1px solid var(--line);border-radius:8px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#edf3f9;color:var(--navy);position:sticky;top:0}
+.pill{display:inline-block;padding:2px 8px;border-radius:16px;background:#e8eef6;font-size:12px}
+.PASSED{background:#dcfce7;color:#166534}.FAILED,.ERROR{background:#fee2e2;color:#991b1b}.NOT_RUN{background:#f1f5f9;color:#475569}
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}.filters input,.filters select{padding:9px;border:1px solid var(--line);border-radius:7px}
+img.chart{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+footer{padding:22px 0;color:var(--muted);font-size:12px}
+</style></head><body><header><h1>Webin Technologies | QA Execution Reports</h1>
+<p>Consolidated browser view of all available testing evidence.</p></header><main>
+<section class="meta" id="meta"></section><section><h2>Execution overview</h2><div class="cards" id="metrics"></div></section>
+<section class="panel"><h2>Testing discipline summary</h2><div class="grid" id="suites"></div></section>
+<section class="panel"><h2>Execution charts</h2><div id="charts"></div></section>
+<section class="panel"><h2>Detailed test execution</h2><div class="filters">
+<input id="search" placeholder="Search test, ID, suite or defect">
+<select id="suite"><option value="">All disciplines</option></select>
+<select id="status"><option value="">All statuses</option><option>PASSED</option><option>FAILED</option><option>ERROR</option><option>BLOCKED</option><option>SKIPPED</option><option>NOT_RUN</option></select></div>
+<div class="scroll"><table><thead><tr><th>Discipline</th><th>Test ID</th><th>Test name</th><th>Status</th><th>Duration</th><th>Details / evidence</th></tr></thead><tbody id="cases"></tbody></table></div></section>
+<section class="panel"><h2>Performance details</h2><div id="perf"></div><div class="scroll"><table><thead><tr><th>Sampler</th><th>Success</th><th>Elapsed ms</th><th>Latency ms</th><th>Response code</th><th>Thread</th></tr></thead><tbody id="samples"></tbody></table></div></section>
+<footer>Missing artifacts remain NOT RUN. Review raw evidence before release decisions. This report does not automatically approve a release.</footer></main>
+<script type="application/json" id="data">__DATA__</script><script>
+var D=JSON.parse(document.getElementById('data').textContent);
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function fmt(v){return v==null?'N/A':Number(v).toFixed(2)}
+document.getElementById('meta').innerHTML=Object.keys(D.metadata).map(function(k){return '<span><b>'+esc(k)+':</b> '+esc(D.metadata[k])+'</span>'}).join('');
+var totals={planned:0,executed:0,passed:0,failed:0,blocked:0,skipped:0,not_run:0};
+Object.keys(D.suites).forEach(function(k){Object.keys(totals).forEach(function(x){totals[x]+=(D.suites[k][x]||0)})});
+var metricNames=[['Planned','planned'],['Executed','executed'],['Passed','passed'],['Failed / Error','failed'],['Blocked','blocked'],['Skipped','skipped'],['Not run','not_run']];
+document.getElementById('metrics').innerHTML=metricNames.map(function(x){return '<div class="metric"><small>'+x[0]+'</small><strong>'+totals[x[1]]+'</strong></div>'}).join('');
+document.getElementById('suites').innerHTML=Object.keys(D.suites).map(function(n){var s=D.suites[n];return '<article class="suite"><h3>'+esc(n)+'</h3><p>Planned: '+s.planned+' · Executed: '+s.executed+'</p><p>Passed: '+s.passed+' · Failed: '+s.failed+' · Blocked: '+s.blocked+'</p><p>Skipped: '+s.skipped+' · Not run: '+s.not_run+'</p><p>Pass rate: '+fmt(s.pass_rate_pct)+'% · Completion: '+fmt(s.completion_pct)+'%</p></article>'}).join('');
+document.getElementById('charts').innerHTML=Object.keys(D.charts).map(function(k){return '<h3>'+esc(k)+'</h3><img class="chart" src="'+esc(D.charts[k])+'" alt="'+esc(k)+' chart">' }).join('')||'<p>No chart data available.</p>';
+document.getElementById('perf').innerHTML=Object.keys(D.performance||{}).map(function(k){return '<span class="pill">'+esc(k)+': '+fmt(D.performance[k])+'</span> '}).join('')||'<p>No JMeter JTL supplied. Performance execution is NOT RUN.</p>';
+var sel=document.getElementById('suite');Array.from(new Set(D.cases.map(function(x){return x.suite||'Unknown'}))).forEach(function(n){sel.add(new Option(n,n))});
+function render(){var q=document.getElementById('search').value.toLowerCase(),su=sel.value,st=document.getElementById('status').value;
+var rows=D.cases.filter(function(x){return (!su||x.suite===su)&&(!st||x.status===st)&&JSON.stringify(x).toLowerCase().indexOf(q)>=0});
+document.getElementById('cases').innerHTML=rows.map(function(x){return '<tr><td>'+esc(x.suite)+'</td><td>'+esc(x.test_id)+'</td><td>'+esc(x.test_name)+'</td><td><span class="pill '+esc(x.status)+'">'+esc(x.status)+'</span></td><td>'+fmt(x.duration_s)+' s</td><td>'+esc(x.details||x.source)+(x.defect_id?' · Defect: '+esc(x.defect_id):'')+(x.evidence?' · Evidence: '+esc(x.evidence):'')+'</td></tr>'}).join('')||'<tr><td colspan="6">No matching test records.</td></tr>'}
+['search','suite','status'].forEach(function(id){document.getElementById(id).addEventListener('input',render)});render();
+document.getElementById('samples').innerHTML=(D.samples||[]).map(function(x){return '<tr><td>'+esc(x.label)+'</td><td>'+x.success+'</td><td>'+x.elapsed_ms+'</td><td>'+x.latency_ms+'</td><td>'+esc(x.response_code)+'</td><td>'+esc(x.thread)+'</td></tr>'}).join('')||'<tr><td colspan="6">No JMeter samples supplied.</td></tr>';
+</script></body></html>"""
+    path.write_text(template.replace("__DATA__", payload), encoding="utf-8")
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--artifacts",type=Path,default=DEFAULT_ARTIFACTS);p.add_argument("--output",type=Path,default=DEFAULT_OUTPUT);p.add_argument("--commit",default="unknown");p.add_argument("--environment",default="not supplied");p.add_argument("--build",default="not supplied");p.add_argument("--project",default="Webin QA Demo");a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
@@ -232,6 +294,7 @@ def main():
     write_pdf(a.output/"consolidated-qa-report.pdf","Consolidated QA Report",cases,perf,samples,metadata,charts,"Consolidated QA")
     write_xlsx(a.output/"consolidated-qa-report.xlsx",cases,suites,perf,samples)
     (a.output/"summary.json").write_text(json.dumps({"metadata":metadata,"suites":suites,"performance":perf},indent=2),encoding="utf-8")
+    write_html(a.output/"index.html",cases,suites,perf,samples,metadata,charts)
     print(f"Generated {len(list(a.output.iterdir()))} report assets in {a.output}; test cases={len(cases)}; JMeter samples={len(samples)}")
 
 if __name__=="__main__":main()
