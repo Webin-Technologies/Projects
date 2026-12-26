@@ -187,7 +187,7 @@ jobs:
           if [ -d downloaded/api-ui/test-results ]; then cp -R downloaded/api-ui/test-results/. Webin_QA_Demo/test-results/; fi
           if [ -d downloaded/database/test-results ]; then cp -R downloaded/database/test-results/. Webin_QA_Demo/test-results/; fi
           mkdir -p Webin_QA_Demo/test-results/performance
-          if [ -d downloaded/performance ]; then find downloaded/performance -type f -name '*.jtl' -exec cp {} Webin_QA_Demo/test-results/performance/ +; fi
+          if [ -d downloaded/performance ]; then find downloaded/performance -type f -name '*.jtl' -exec cp {} Webin_QA_Demo/test-results/performance/ \\; ; fi
           python -m pip install -r Webin_QA_Demo/reports/requirements.txt
           python Webin_QA_Demo/reports/generate_reports.py --artifacts Webin_QA_Demo/test-results --output Webin_QA_Demo/reports/generated --commit "$GITHUB_SHA" --environment "GitHub Actions / Ubuntu / Node 20 / Java 17 / PostgreSQL 16"
       - name: Upload consolidated Word PDF Excel reports
