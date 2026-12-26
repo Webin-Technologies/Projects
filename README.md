@@ -12,6 +12,9 @@ This repository contains the consolidated **Webin QA Demo**: a synthetic portfol
 - [Engagement Deliverables](Webin_QA_Demo/docs/ENGAGEMENT_DELIVERABLES.md) — client deliverables and status reporting.
 - [Demo Walkthrough](Webin_QA_Demo/docs/DEMO_WALKTHROUGH.md) — practical demonstration sequence.
 - [Reporting Guide](Webin_QA_Demo/reports/README.md) — evidence-based Word, PDF and Excel report generation.
+- [Complete QA Lifecycle and Operating Model](Webin_QA_Demo/docs/QA_LIFECYCLE_AND_OPERATING_MODEL.md) — end-to-end delivery process, governance and quality gates.
+- [QA Report Catalogue and Samples](Webin_QA_Demo/docs/QA_REPORT_CATALOG_AND_SAMPLES.md) — functional, UI, API, performance, DB, mobile, automation and sign-off report views.
+- [QA Lifecycle Diagram](Webin_QA_Demo/docs/QA_LIFECYCLE.svg) and [Sample QA Dashboard](Webin_QA_Demo/docs/QA_REPORT_DASHBOARD.svg).
 
 ## CI
 The active GitHub Actions workflow is [webin-qa-demo.yml](.github/workflows/webin-qa-demo.yml). Check the [Actions tab](https://github.com/Webin-Technologies/Projects/actions) for actual run status before presenting CI as verified.
