@@ -1,16 +1,13 @@
-ID,Area,Scenario,Preconditions,Steps,Expected Result,Priority,Type
-MAN-001,Store,Load product catalogue,App running,Open home page,All seeded products and prices are visible,High,Positive
-MAN-002,Store,Add item to demo cart,App running,Click Add to cart,Accessible confirmation identifies selected product,Medium,Positive
-MAN-003,API,Health status,App running,GET /health,200 and status UP,High,API
-MAN-004,API,Create valid product,App running,POST valid name price stock,201 and generated ID,High,API
-MAN-005,API,Reject blank product name,App running,POST blank name,400 with validation message,High,Negative
-MAN-006,API,Reject zero or negative price,App running,POST price 0 or negative,400 validation response,High,Boundary
-MAN-007,API,Reject negative stock,App running,POST stock -1,400 validation response,High,Boundary
-MAN-008,API,Unknown product,App running,GET /api/products/99999,404 Product not found,Medium,Negative
-MAN-009,Responsive,Small viewport,App running,Open at 360px width,No horizontal page overflow,High,UI
-MAN-010,Accessibility,Keyboard navigation,App running,Use Tab and Enter,Controls reachable and focus visible,Medium,Accessibility
-MAN-011,Mobile,Android portrait,Demo site reachable,Open in Android Chrome,Content fits and buttons tappable,High,Mobile
-MAN-012,Mobile,Rotate device,Demo site reachable,Rotate portrait to landscape,Layout remains usable,Medium,Mobile
-MAN-013,Database,Unique product ID,DB schema installed,Attempt duplicate primary key,Database rejects duplicate key,High,Negative
-MAN-014,Database,Non-negative price and stock,DB schema installed,Insert invalid values,Check constraints reject invalid data,High,Boundary
-MAN-015,Performance,Authorized smoke load,Local app only,Run low-load JMeter plan,Record actual latency and errors,Medium,Non-functional
+ID,Requirement,Area,Scenario,Preconditions,Steps,Expected Result,Priority,Type,Linked Test Case
+TS-001,REQ-001,Store,Load storefront landing page,App running,"Open home page","Webin Demo Store heading and synthetic notice visible",High,Functional,TC-001
+TS-002,REQ-002,API,Retrieve seeded product catalogue,App running,"GET /api/products","HTTP 200 and seeded product array returned",High,API,TC-002
+TS-003,REQ-004,Store,Add product to demo cart,App running; product 101 visible,"Click Add to cart for product 101","Confirmation identifies product 101",Medium,Functional,TC-004
+TS-004,REQ-003,API,Retrieve existing product by ID,App running,"GET /api/products/101","HTTP 200 and expected product returned",High,API,TC-005
+TS-005,REQ-003,API,Unknown product returns not found,App running,"GET /api/products/99999","HTTP 404 and safe error returned",Medium,Negative,TC-006
+TS-006,REQ-005,API,Create product with valid payload,App running,"POST /api/products with valid name price stock","HTTP 201 and created product returned",High,API,TC-007
+TS-007,REQ-006,API,Reject blank product name,App running,"POST blank name","HTTP 400 validation response",High,Negative,TC-008
+TS-008,REQ-006,API,Reject zero or negative price,App running,"POST price 0 and -1","HTTP 400 for both requests",High,Boundary,TC-009
+TS-009,REQ-006,API,Reject invalid stock,App running,"POST stock -1 and 1.5","HTTP 400 for both requests",High,Boundary,TC-010
+TS-010,REQ-007,API,Health endpoint status,App running,"GET /health","HTTP 200 and status UP",High,API,TC-011
+TS-011,REQ-008,Responsive,Small viewport layout,App running,"Open at 360x800 viewport","No document-level horizontal overflow",Medium,UI,TC-012
+TS-012,REQ-009,Accessibility,Keyboard operation of add-to-cart,App running,"Tab to button and press Enter","Button is keyboard operable and confirmation announced",Medium,Accessibility,TC-013
