@@ -8,6 +8,11 @@ on:
   pull_request:
     paths: ['Webin_QA_Demo/**', '.github/workflows/webin-qa-demo.yml']
   workflow_dispatch:
+
+concurrency:
+  group: webin-qa-demo-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   api-and-ui:
     runs-on: ubuntu-latest
