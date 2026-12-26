@@ -46,7 +46,7 @@ Open:
 - [Execution log](../manual-qa/EXECUTION_LOG_TEMPLATE.csv)
 - [Evidence and defect proof guide](../manual-qa/EVIDENCE_CAPTURE_GUIDE.md)
 
-Copy `Webin_QA_Demo/manual-qa/EXECUTION_LOG_TEMPLATE.csv` to `test-results/manual-execution.csv` from the repository root, then execute each case and record actual outcome, build, environment, browser/device, executor and timestamp with timezone in that copied file. Use PASS only when expected and actual results match. For a failure, create a defect with reproducible steps and evidence. Keep unexecuted cases NOT_RUN.
+From the repository root, first create the artifact folder and copy the log: `New-Item -ItemType Directory -Force test-results | Out-Null` and `Copy-Item Webin_QA_Demo/manual-qa/EXECUTION_LOG_TEMPLATE.csv test-results/manual-execution.csv`. Then execute each case and record actual outcome, build, environment, browser/device, executor and timestamp with timezone in that copied file. Use PASS only when expected and actual results match. For a failure, create a defect with reproducible steps and evidence. Keep unexecuted cases NOT_RUN.
 
 Example API checks, from PowerShell:
 
