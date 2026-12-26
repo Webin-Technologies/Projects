@@ -5,7 +5,7 @@
 | Requirement | User story | Acceptance criteria / scenario | Detailed test cases | Automation mapping | Evidence |
 |---|---|---|---|---|---|
 | REQ-001 Landing page | US-001 | TS-001 | TC-001 | Playwright store landing page | Capture screenshot after execution |
-| REQ-002 Catalogue | US-001 | TS-002 | TC-002, TC-003, TC-014 | Playwright catalogue; REST Assured product API | JUnit / Playwright report |
+| REQ-002 Catalogue | US-001 | TS-002, TS-013 | TC-002, TC-003, TC-014 | Playwright catalogue; REST Assured product API | JUnit / Playwright report |
 | REQ-003 Product lookup | US-001 | TS-004, TS-005 | TC-005, TC-006 | REST Assured API tests | Request/response evidence |
 | REQ-004 Add-to-cart confirmation | US-002 | TS-003 | TC-004 | Playwright add-to-cart test | Screenshot / trace |
 | REQ-005 Product creation | US-003 | TS-006 | TC-007 | REST Assured API tests | Sanitized request/response |
