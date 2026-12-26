@@ -14,11 +14,16 @@ A public, reproducible demonstration of end-to-end quality engineering across UI
 | Performance testing | Apache JMeter | Parameterized load plan and response checks |
 | CI | GitHub Actions | Automated Playwright and Java test execution |
 
+## Featured project: Webin QA Demo
+
+A comprehensive, self-contained QA portfolio project covering manual QA, mobile testing, UI automation, API testing and automation, database testing and automation, performance testing, reporting and CI. See [Webin_QA_Demo](Webin_QA_Demo/README.md) for the project guide, prerequisites and honest execution status.
+
 ## Structure
 
 ```text
 Projects/
-├── sample-app/                         # Synthetic Node.js demo storefront + API
+├── Webin_QA_Demo/                      # Comprehensive multi-discipline QA demo project
+├── sample-app/                         # Original synthetic Node.js demo storefront + API
 ├── ui-automation/
 │   ├── playwright/                     # TypeScript browser tests
 │   └── selenium/                       # Java Selenium tests
