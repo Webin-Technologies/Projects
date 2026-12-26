@@ -237,7 +237,7 @@ th{background:#edf3f9;color:var(--navy);position:sticky;top:0}
 img.chart{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;margin:8px 0}
 footer{padding:22px 0;color:var(--muted);font-size:12px}
 </style></head><body><header><h1>Webin Technologies | QA Execution Reports</h1>
-<p>Consolidated browser view of all available testing evidence.</p></header><main>
+<p>Consolidated browser view of all available testing evidence.</p><nav><a style="color:white" href="downloads.html">Download PDF, Word and Excel reports</a></nav></header><main>
 <section class="meta" id="meta"></section><section><h2>Execution overview</h2><div class="cards" id="metrics"></div></section>
 <section class="panel"><h2>Testing discipline summary</h2><div class="grid" id="suites"></div></section>
 <section class="panel"><h2>Execution charts</h2><div id="charts"></div></section>
