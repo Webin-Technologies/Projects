@@ -55,7 +55,6 @@ For a short review meeting, use the [Client Review Guide](docs/CLIENT_REVIEW_GUI
 6. Run other suites only after their prerequisites are configured.
 7. Generate reports from actual artifacts and review the source data.
 
-Follow the [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md) for exact PowerShell commands, setup, evidence and reporting instructions.
 
 ## Key delivery standards
 
