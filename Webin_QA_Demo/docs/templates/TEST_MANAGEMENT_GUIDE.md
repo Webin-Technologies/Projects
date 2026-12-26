@@ -1,50 +1,38 @@
 # Test Management Standards
 
-## Detailed test case format
-The CSV template in this folder is the canonical detailed case structure. Every test case should have:
-- Unique Test Case ID and linked Requirement ID
-- Module, feature, scenario and concise title
-- Objective, preconditions and controlled test data
-- Numbered reproducible steps and an observable expected result
-- Test type and risk-based priority
-- Automation candidacy and implementation status
-- Environment/build/browser/device metadata
-- Execution status, executor, timestamp
-- Linked Defect ID and Evidence ID where applicable
+The working test-case catalogue for this demo is [DETAILED_TEST_CASES.csv](../../manual-qa/DETAILED_TEST_CASES.csv). Use it for test design. Use [EXECUTION_LOG_TEMPLATE.csv](../../manual-qa/EXECUTION_LOG_TEMPLATE.csv) for each execution cycle. Do not overwrite prior run evidence when a case is executed against a new build.
 
-Keep one independently executable test objective per case. Avoid vague expected results such as “works fine”. Use measurable outcomes, field values, status codes, UI state or database assertions. Separate test design from execution history if the same case is run across multiple builds; retain a run ID and append a new execution record rather than overwriting prior evidence.
+## Detailed test case standard
+Every case should have:
+- Unique Test Case ID and linked Requirement ID / User Story / Scenario ID.
+- Module, feature, objective and concise title.
+- Preconditions and controlled test data.
+- Numbered, reproducible steps and observable expected result.
+- Test type, risk-based priority and automation candidacy.
+- Environment/build/browser/device metadata.
+- Execution status, executor and timestamp.
+- Linked Defect ID and Evidence ID where applicable.
 
-## Status vocabulary
+Keep one independently executable objective per case. Avoid vague expected results such as “works fine”. Use measurable UI states, values, status codes or database assertions.
+
+## Execution statuses
 - NOT_RUN: not attempted.
-- PASSED: actual result meets expected result.
-- FAILED: actual result does not meet expected result.
-- BLOCKED: cannot execute because a dependency or environment prevents it.
+- PASS: actual result meets expected result.
+- FAIL: actual result does not meet expected result.
+- BLOCKED: a dependency or environment prevents execution.
 - SKIPPED: intentionally not executed with a documented reason.
 
-Do not convert BLOCKED, SKIPPED or NOT_RUN to PASS. Keep automation infrastructure failures distinct from application defects.
+Do not convert BLOCKED, SKIPPED or NOT_RUN to PASS. Separate product defects from automation, environment, infrastructure and test-data failures.
 
 ## Priority and severity
-**Test priority** is the order in which a test should be executed (risk/business importance). Suggested P0–P3:
-- P0: critical business path / release gate.
-- P1: high-impact core behavior.
-- P2: normal functional coverage.
-- P3: low-risk or cosmetic coverage.
-
-**Defect severity** describes impact; **defect priority** describes urgency/order of fixing. They are related but not interchangeable. Agree definitions with the client. Suggested severity:
+Test priority determines execution order based on business risk. Defect severity describes impact; defect priority describes urgency. Agree definitions with the client. Suggested severity:
 - Critical: broad outage, data loss/corruption, major security exposure or core service unusable.
 - High: major function unusable with no reasonable workaround.
 - Medium: function impaired, limited impact or workaround exists.
 - Low: minor/cosmetic issue with little business impact.
 
 ## Proof and evidence rules
-- Use unique Evidence IDs and link them to Test Case and Defect IDs.
-- Capture timestamp, timezone, build, environment and browser/device.
-- Screenshots should show relevant state without exposing credentials, tokens or personal data.
-- For UI failures, include screenshot and video/trace where useful.
-- For API failures, include sanitized request, response, status code, headers relevant to diagnosis and correlation ID.
-- For database failures, include sanitized query reference and relevant output; never include secrets or unmasked personal records.
-- For performance, preserve the JTL, workload settings, environment details and dashboard; state that results apply only to that run.
-- Preserve original raw artifacts; do not edit evidence to make a result appear successful.
+Use the [Evidence Register](EVIDENCE_REGISTER.csv) and [Evidence Capture Guide](../../manual-qa/EVIDENCE_CAPTURE_GUIDE.md). Every evidence item should link to a test case and, where applicable, a defect and requirement. Capture timestamp/timezone, build, environment and browser/device. Redact credentials, tokens and personal data. Preserve original raw artifacts; do not edit evidence to make a result appear successful.
 
 ## Sign-off controls
-QA sign-off is a recommendation against agreed exit criteria, not a guarantee that no defects exist. The final Go/No-Go is owned by the named release authority. Record explicit approval, accepted risks, approver and timestamp. A verbal promise or silence should not be treated as formal sign-off without a documented project rule.
+Use the [QA Sign-off Template](QA_SIGNOFF_TEMPLATE.md) and [Timeline and Quality Gates](QA_TIMELINE_AND_GATES.md). QA sign-off is an evidence-based recommendation, not a guarantee that no defects exist. The named release authority owns the final Go/No-Go decision. Record explicit approval, accepted risks, approver and timestamp.
