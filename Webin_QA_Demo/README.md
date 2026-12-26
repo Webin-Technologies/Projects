@@ -13,7 +13,7 @@ A synthetic, runnable portfolio project demonstrating how Webin Technologies app
 | 3 | [Detailed Test Case Sheet](manual-qa/DETAILED_TEST_CASES.csv) and [Traceability Matrix](manual-qa/TRACEABILITY.md) | How do we prove coverage and trace failures to requirements? |
 | 4 | [Execution and Evidence Guide](manual-qa/EVIDENCE_CAPTURE_GUIDE.md) | How do we execute, report defects and preserve proof? |
 | 5 | [QA Report Reference](docs/QA_REPORT_REFERENCE.md) · [View Detailed Execution Reports](https://webin-technologies.github.io/Projects/) | Review the complete report structure and discipline-wise sections. |
-|   | [Download execution reports (PDF, Word and Excel)](https://github.com/Webin-Technologies/Projects/actions/workflows/webin-qa-demo.yml) | Download the consolidated report artifact from the latest successful run. |
+|   | [Download execution reports (PDF, Word and Excel)](https://webin-technologies.github.io/Projects/downloads.html) | Download the consolidated report artifact from the latest successful run. |
 | 6 | [Sign-off and Quality Gates](docs/templates/QA_SIGNOFF_TEMPLATE.md) | How do we assess release readiness and record decisions? |
 | 7 | [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md) | How can the client reproduce and inspect the demonstration? |
 
