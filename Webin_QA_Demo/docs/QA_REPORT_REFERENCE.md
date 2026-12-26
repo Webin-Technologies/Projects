@@ -23,5 +23,8 @@ Device model, OS, app build, screen/orientation, network; install/launch/core fl
 ## Defect and sign-off
 Each defect: unique ID, linked requirement/test, build/environment, reproducible steps, expected/actual, severity/priority, impact, evidence, owner, fix build and retest. QA recommendation must state unresolved risks; release owner makes Go/No-Go decision.
 
+## Test identity and duplicate prevention
+The 30-case execution inventory is the canonical test-case list. CI results from Playwright, Selenium, REST Assured and JDBC are correlated to matching test IDs so a case is counted once in the planned/executed summary. When multiple frameworks exercise the same case, their evidence is retained against that case; a failed/error attempt takes precedence over a pass.
+
 ## Generated outputs
 The report generator creates individual and consolidated Word/PDF/Excel, JSON summary and charts from supplied evidence. Empty suite artifacts remain NOT RUN. Validate every report against raw artifacts before client delivery.
