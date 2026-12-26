@@ -17,7 +17,7 @@ A synthetic, runnable portfolio project demonstrating how Webin Technologies app
 | 6 | [Sign-off and Quality Gates](docs/templates/QA_SIGNOFF_TEMPLATE.md) | How do we assess release readiness and record decisions? |
 | 7 | [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md) | How can the client reproduce and inspect the demonstration? |
 
-For a short review meeting, use the [Client Review Guide](docs/CLIENT_REVIEW_GUIDE.md). For technical setup and commands, use the [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md). For engagement planning and governance, review the [Engagement Deliverables](docs/ENGAGEMENT_DELIVERABLES.md), [Timeline and Quality Gates](docs/templates/QA_TIMELINE_AND_GATES.md), [Test Management Standards](docs/templates/TEST_MANAGEMENT_GUIDE.md) and [Evidence Register](docs/templates/EVIDENCE_REGISTER.csv).
+For a short review meeting, use the [Client Review Guide](docs/CLIENT_REVIEW_GUIDE.md). For engagement planning and governance, review the [Engagement Deliverables](docs/ENGAGEMENT_DELIVERABLES.md), [Timeline and Quality Gates](docs/templates/QA_TIMELINE_AND_GATES.md), [Test Management Standards](docs/templates/TEST_MANAGEMENT_GUIDE.md) and [Evidence Register](docs/templates/EVIDENCE_REGISTER.csv).
 
 ## What is included
 
