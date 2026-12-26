@@ -1,0 +1,16 @@
+ID,Area,Scenario,Preconditions,Steps,Expected Result,Priority,Type
+MAN-001,Store,Load product catalogue,App running,Open home page,All seeded products and prices are visible,High,Positive
+MAN-002,Store,Add item to demo cart,App running,Click Add to cart,Accessible confirmation identifies selected product,Medium,Positive
+MAN-003,API,Health status,App running,GET /health,200 and status UP,High,API
+MAN-004,API,Create valid product,App running,POST valid name price stock,201 and generated ID,High,API
+MAN-005,API,Reject blank product name,App running,POST blank name,400 with validation message,High,Negative
+MAN-006,API,Reject zero or negative price,App running,POST price 0 or negative,400 validation response,High,Boundary
+MAN-007,API,Reject negative stock,App running,POST stock -1,400 validation response,High,Boundary
+MAN-008,API,Unknown product,App running,GET /api/products/99999,404 Product not found,Medium,Negative
+MAN-009,Responsive,Small viewport,App running,Open at 360px width,No horizontal page overflow,High,UI
+MAN-010,Accessibility,Keyboard navigation,App running,Use Tab and Enter,Controls reachable and focus visible,Medium,Accessibility
+MAN-011,Mobile,Android portrait,Demo site reachable,Open in Android Chrome,Content fits and buttons tappable,High,Mobile
+MAN-012,Mobile,Rotate device,Demo site reachable,Rotate portrait to landscape,Layout remains usable,Medium,Mobile
+MAN-013,Database,Unique product ID,DB schema installed,Attempt duplicate primary key,Database rejects duplicate key,High,Negative
+MAN-014,Database,Non-negative price and stock,DB schema installed,Insert invalid values,Check constraints reject invalid data,High,Boundary
+MAN-015,Performance,Authorized smoke load,Local app only,Run low-load JMeter plan,Record actual latency and errors,Medium,Non-functional
