@@ -300,9 +300,9 @@ def main():
                 current=result["status"]
                 rank={"NOT_RUN":0,"SKIPPED":1,"BLOCKED":2,"PASSED":3,"FAILED":4,"ERROR":5}
                 target["status"]=current if rank.get(current,0)>rank.get(prior,0) else prior
-                source_name=Path(result.get("source","")).parts[0] if result.get("source") else discipline
                 detail=f'{discipline}: {current} ({result.get("test_name","")})'
                 target["actual_result"]="; ".join(x for x in [target.get("actual_result",""),detail] if x)
+                target["details"]="; ".join(x for x in [target.get("details",""),detail] if x)
                 target["source"]="; ".join(sorted(set([x for x in target.get("source","").split("; ") if x]+[result.get("source","")])))
                 target.setdefault("automation_evidence",[]).append({"discipline":discipline,"test_name":result.get("test_name"),"status":current,"duration_s":result.get("duration_s",0),"details":result.get("details","")})
             else:
