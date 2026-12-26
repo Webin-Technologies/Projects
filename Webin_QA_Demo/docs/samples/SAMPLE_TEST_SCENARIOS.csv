@@ -1,0 +1,6 @@
+scenario_id,requirement_id,feature,scenario,scenario_type,priority,linked_test_case_ids,status
+TS-001,REQ-001,Authentication,Login with valid active credentials,Positive,High,TC-001,ILLUSTRATIVE
+TS-002,REQ-002,Authentication,Login with invalid password,Negative,High,TC-002,ILLUSTRATIVE
+TS-003,REQ-003,Cart,Increase item quantity and verify totals,Functional,High,TC-003,ILLUSTRATIVE
+TS-004,REQ-003,Cart,Set quantity to zero or invalid boundary,Boundary,High,TC-004,ILLUSTRATIVE
+TS-005,REQ-004,Catalogue,Search with matching and non-matching terms,Functional,Medium,TC-005;TC-006,ILLUSTRATIVE
