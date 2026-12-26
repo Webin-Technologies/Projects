@@ -1,100 +1,73 @@
 # Webin QA Demo
 
-A self-contained synthetic QA portfolio project covering manual QA, mobile testing, UI automation, API testing and automation, database testing and automation, performance testing, reporting and CI.
+A synthetic, runnable portfolio project demonstrating how Webin Technologies approaches end-to-end software quality: requirement analysis, test design, manual execution, defect management, automation, reporting, sign-off and ongoing regression.
 
-> **Transparency:** This is a purpose-built demo using synthetic data and a local sample application. It is not client work. Test assets are supplied, but no execution result is claimed until runs are performed and artifacts reviewed. Do not publish fabricated pass rates, timings, throughput or client outcomes.
+> **Transparency:** This is a purpose-built portfolio demonstration using synthetic data. It is not client work. Test assets and automation are provided, but no execution result is claimed until a real run and its artifacts have been reviewed.
 
-## Client-facing documentation
-- [Client Review Guide](docs/CLIENT_REVIEW_GUIDE.md) — a structured 15-minute walkthrough and client evaluation checklist.
-- [QA Delivery Playbook](docs/QA_DELIVERY_PLAYBOOK.md) — discovery through test design, execution, defect management and release recommendation.
-- [Architecture and Coverage Map](docs/ARCHITECTURE_AND_COVERAGE.md) — system boundaries, tool responsibilities and limitations.
-- [Engagement Deliverables](docs/ENGAGEMENT_DELIVERABLES.md) — before/during/after engagement checklist and status update format.
-- [Practical Demo Walkthrough](docs/DEMO_WALKTHROUGH.md) — preparation, run sequence and evidence checklist.
+## Start here — client journey
 
-## Test management, defects and sign-off
+| Step | What to review | Client question it answers |
+|---:|---|---|
+| 1 | [End-to-End QA Lifecycle](docs/QA_LIFECYCLE_AND_OPERATING_MODEL.md) | How will Webin manage quality from discovery through regression? |
+| 2 | [Requirements and Acceptance Criteria](manual-qa/DEMO_REQUIREMENTS.md) | How do we turn business needs into testable scope? |
+| 3 | [Detailed Test Case Sheet](manual-qa/DETAILED_TEST_CASES.csv) and [Traceability Matrix](manual-qa/TRACEABILITY.md) | How do we prove coverage and trace failures to requirements? |
+| 4 | [Execution and Evidence Guide](manual-qa/EVIDENCE_CAPTURE_GUIDE.md) | How do we execute, report defects and preserve proof? |
+| 5 | [Report Reference](docs/QA_REPORT_CATALOG_AND_SAMPLES.md) | What will UI, API, DB, performance, mobile and functional reports contain? |
+| 6 | [Sign-off and Quality Gates](docs/templates/QA_SIGNOFF_TEMPLATE.md) | How do we assess release readiness and record decisions? |
+| 7 | [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md) | How can the client reproduce and inspect the demonstration? |
 
-The detailed templates and operating standards are in [docs/templates](docs/templates/TEST_MANAGEMENT_GUIDE.md):
-- [Detailed test case CSV](docs/templates/DETAILED_TEST_CASE_TEMPLATE.csv)
-- [Defect report template](docs/templates/DEFECT_REPORT_TEMPLATE.md)
-- [Evidence register CSV](docs/templates/EVIDENCE_REGISTER.csv)
-- [QA sign-off template](docs/templates/QA_SIGNOFF_TEMPLATE.md)
-- [QA timeline and approval gates](docs/templates/QA_TIMELINE_AND_GATES.md)
-- [Test management standards](docs/templates/TEST_MANAGEMENT_GUIDE.md)
+For a short review meeting, use the [Client Review Guide](docs/CLIENT_REVIEW_GUIDE.md). For technical setup and commands, use the [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md).
 
-The existing `reports/manual-execution-template.csv` is a compact execution-import file for report generation, not a replacement for the detailed test case sheet. Use the detailed case sheet for design and traceability, and record each execution with its build/environment, status, defect and evidence references.
+## What is included
 
-## End-to-end QA operating model and report examples
-
-- [Complete QA lifecycle and operating model](docs/QA_LIFECYCLE_AND_OPERATING_MODEL.md) — discovery, requirements, user stories, acceptance criteria, strategy, scenarios, test cases, readiness, manual execution, defect triage, retest, regression, reporting, sign-off, automation, maintenance and continuous regression.
-- [QA report catalogue and sample views](docs/QA_REPORT_CATALOG_AND_SAMPLES.md) — functional, UI automation, API, performance, database, mobile, regression, defect and sign-off report examples.
-- [QA lifecycle diagram (SVG)](docs/QA_LIFECYCLE.svg)
-- [Sample QA dashboard mock-up (SVG)](docs/QA_REPORT_DASHBOARD.svg)
-- [Sample requirements and user stories](docs/samples/SAMPLE_REQUIREMENTS_AND_USER_STORIES.csv)
-- [Sample test scenarios](docs/samples/SAMPLE_TEST_SCENARIOS.csv)
-- [Sample execution, defect and retest traceability](docs/samples/SAMPLE_EXECUTION_AND_DEFECT_TRACE.csv)
-
-All sample CSV rows and report figures are illustrative, not evidence of actual test execution. Use real build/environment identifiers and attach verified evidence before issuing a client report.
-
-## Runnable end-to-end demonstration
-
-Start with the [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md). The first connected sample uses the existing synthetic storefront and includes:
-- [Demo requirements, stories and acceptance criteria](manual-qa/DEMO_REQUIREMENTS.md)
-- [Detailed test cases TC-001 to TC-014](manual-qa/DETAILED_TEST_CASES.csv)
-- [Test data catalogue](manual-qa/TEST_DATA_CATALOG.csv)
-- [Execution log template](manual-qa/EXECUTION_LOG_TEMPLATE.csv)
-- [Evidence capture and defect proof guide](manual-qa/EVIDENCE_CAPTURE_GUIDE.md)
-
-The designed test cases start as NOT_RUN. Execute them locally, capture evidence and record actual outcomes before generating or sharing client-facing execution reports. The demo defect in the evidence guide is explicitly a training simulation, not a real finding.
-
-## Coverage
-
-| Discipline | Assets | Status |
+| Capability | Implementation / asset | Honest status boundary |
 |---|---|---|
-| Manual QA | Test plan, scenario matrix, defect template, traceability | Test design supplied; execute manually |
-| Mobile QA | Android/iOS checklist, device matrix, Appium Android starter | Checklist supplied; Appium requires device/emulator |
-| UI automation | Playwright TypeScript, Selenium Java | Implemented; execution must be verified |
-| API testing | Test strategy and Postman collection | Test design supplied |
-| API automation | REST Assured Java/JUnit | Implemented; execution must be verified |
-| Database testing | PostgreSQL schema, constraints and SQL checks | Test design supplied |
-| Database automation | JDBC + JUnit checks | Implemented; PostgreSQL required |
-| Performance | JMeter test plan and run guide | Plan supplied; controlled run pending |
-| CI/CD | Project-level GitHub Actions workflow | Verify actual Actions run |
-| Reporting | Evidence-based report generator | Generate from real output only |
+| Requirements and manual QA | Requirement baseline, scenarios, 14 detailed cases, test data, execution log, defect/evidence standards and traceability | Designed; local execution evidence is pending |
+| Web UI automation | Playwright TypeScript and Selenium Java | Implemented; verify local and CI runs |
+| API testing | Postman collection and REST Assured/JUnit | Implemented; uses sample API's in-memory data |
+| Database testing | PostgreSQL schema, SQL checks and JDBC/JUnit | Separate database lab; PostgreSQL required |
+| Mobile QA | Device checklist and Android Appium session smoke starter | Not full app-specific mobile coverage; iOS manual checklist only |
+| Performance | JMeter plan for the local demo API | Controlled execution required; no benchmark claim |
+| Reporting | Python generator for Word, PDF and Excel reports from raw artifacts | Validate generated reports against actual inputs |
+| CI | GitHub Actions workflow | Check the actual [Actions runs](https://github.com/Webin-Technologies/Projects/actions) |
 
-## Structure
-- sample-app — Node.js/Express synthetic storefront and REST API
-- manual-qa — plan, scenarios, defect template and traceability
-- mobile-testing — device checklist and Appium Android smoke starter
-- ui-automation/playwright — browser automation
-- ui-automation/selenium — Java Selenium automation
-- api-testing — REST Assured and Postman collection
-- database-testing — PostgreSQL schema, SQL checks and JDBC automation
-- performance-testing/jmeter — JMeter workload
-- .github/workflows — CI workflow
-- reports — execution report generator and templates
-- docs — client walkthrough, delivery process, architecture and deliverables
+## Repository map
 
-## Quick start
-Requirements: Node.js 20+, Java 17+, Maven 3.9+, PostgreSQL 15+ (DB suite), JMeter 5.6+ (performance), Android emulator/device + Appium 2 (Android automation).
+- `sample-app/` — synthetic Node.js/Express storefront and API
+- `manual-qa/` — requirements, scenarios, detailed cases, data, execution log, evidence and traceability
+- `ui-automation/playwright/` — Playwright TypeScript tests
+- `ui-automation/selenium/` — Selenium Java tests
+- `api-testing/` — REST Assured and Postman
+- `database-testing/` — PostgreSQL schema, SQL and JDBC tests
+- `mobile-testing/` — mobile checklist and Android Appium session smoke
+- `performance-testing/jmeter/` — JMeter plan and run instructions
+- `reports/` — artifact-based report generator and execution report template
+- `docs/` — lifecycle, architecture, report reference, sign-off and runbook
 
-1. Start the app: `cd Webin_QA_Demo/sample-app && npm install && npm start`; open http://localhost:3100.
-2. Playwright: `cd Webin_QA_Demo/ui-automation/playwright && npm install && npx playwright install chromium && npm test`.
-3. Selenium: `cd Webin_QA_Demo/ui-automation/selenium && mvn test`.
-4. API: `cd Webin_QA_Demo/api-testing && mvn test`.
-5. Database: create PostgreSQL database `webin_demo`, apply `database-testing/sql/schema.sql`, set DB_URL/DB_USER/DB_PASSWORD, then run `cd Webin_QA_Demo/database-testing && mvn test`.
-6. Mobile: follow `mobile-testing/README.md`; Appium Android smoke requires an emulator and Appium server. No iOS automation execution is included.
-7. Performance: follow `performance-testing/jmeter/README.md`. Only load-test systems you own or are expressly authorized to test.
+## Run the first demonstration
 
-## Configuration
-- BASE_URL defaults to http://127.0.0.1:3100.
-- DB_URL defaults to jdbc:postgresql://localhost:5432/webin_demo; DB_USER and DB_PASSWORD configure credentials.
-- APPIUM_URL defaults to http://127.0.0.1:4723; ANDROID_APP_PATH is optional.
-- JMeter host, port, threads, rampup and duration are configurable.
+1. Install Node.js 20+ and npm.
+2. From `sample-app/`, run `npm install` and `npm start`.
+3. Verify `http://127.0.0.1:3100/health`.
+4. Execute the manual test cases and record actual results.
+5. Run Playwright and inspect the HTML/JUnit outputs.
+6. Run other suites only after their prerequisites are configured.
+7. Generate reports from actual artifacts and review the source data.
 
-## Automated multi-format reporting
-See [Reporting Guide](reports/README.md). The report generator is designed to produce individual Word, PDF and Excel reports for suites plus consolidated reports. Excel includes summary, test-level details, performance metrics and charts. Manual/mobile outcomes must be entered from real execution evidence using `reports/manual-execution-template.csv`. JMeter metrics are included only when a real JTL file is supplied. Missing test artifacts are labelled NOT RUN, never PASS.
+Follow the [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md) for exact PowerShell commands, setup, evidence and reporting instructions.
 
-## Evidence and limitations
-Attach console output, JUnit XML, Playwright HTML report, JMeter JTL/HTML dashboard, database logs and device details. Update `reports/TEST_EXECUTION_REPORT.md` only from actual results. A green workflow proves only the suites executed by that workflow. The mobile project has no real APK/IPA; the Android example is an Appium session smoke test and iOS is manual checklist only. The sample API uses in-memory product data; the PostgreSQL suite is a separate database-testing lab and is not the API persistence layer. Performance tests are deliberately not run automatically in shared CI.
+## Key delivery standards
 
-The sample application is not production software. Add an explicit license before third-party reuse.
+- Requirement → story/acceptance criteria → scenario → test case → execution → defect → retest → regression → report → sign-off → automation mapping.
+- Every result is tied to a build, environment and execution record.
+- Missing evidence means NOT_RUN or BLOCKED, never PASS.
+- Defects include reproducible steps, expected/actual results, impact and evidence.
+- Automation is selected based on risk, repeatability, stability and maintenance cost—not simply to maximize script count.
+- QA provides an evidence-based recommendation; the authorized release owner makes the final Go/No-Go decision.
+- Sample API product data is in memory. PostgreSQL is a separate test lab, not the API persistence layer.
+- Performance tests run only against owned or explicitly authorized targets.
+- Android Appium is a session smoke starter; iOS automation is not included.
+
+## Client engagement
+
+Actual scope, deliverables, environments, timeline, service levels, tools, ownership and acceptance criteria are agreed during discovery and recorded in the engagement plan. This repository demonstrates the approach; it does not promise that every capability is included in every engagement.
