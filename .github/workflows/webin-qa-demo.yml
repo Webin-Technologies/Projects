@@ -1,7 +1,5 @@
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 name: Webin QA Demo CI
 on:
@@ -113,6 +111,10 @@ jobs:
     if: always()
     needs: [api-and-ui, database-tests]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -153,9 +155,15 @@ jobs:
           path: Webin_QA_Demo/reports/generated
 
   deploy-report-site:
-    if: always() && needs.consolidated-report.result == 'success'
+    if: github.event_name == 'push' && needs.consolidated-report.result == 'success'
     needs: [consolidated-report]
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: true
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
