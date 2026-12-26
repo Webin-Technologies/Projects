@@ -103,3 +103,39 @@ jobs:
             Webin_QA_Demo/reports/generated/**
             Webin_QA_Demo/database-testing/target/surefire-reports/**
           if-no-files-found: warn
+
+  consolidated-report:
+    if: always()
+    needs: [api-and-ui, database-tests]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Download UI and API artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: webin-qa-demo-reports
+          path: downloaded/api-ui
+      - name: Download database artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: webin-qa-demo-database-reports
+          path: downloaded/database
+      - name: Merge results and generate consolidated reports
+        run: |
+          mkdir -p Webin_QA_Demo/test-results
+          if [ -d downloaded/api-ui/test-results ]; then cp -R downloaded/api-ui/test-results/. Webin_QA_Demo/test-results/; fi
+          if [ -d downloaded/database/test-results ]; then cp -R downloaded/database/test-results/. Webin_QA_Demo/test-results/; fi
+          python -m pip install -r Webin_QA_Demo/reports/requirements.txt
+          python Webin_QA_Demo/reports/generate_reports.py --artifacts Webin_QA_Demo/test-results --output Webin_QA_Demo/reports/generated --commit "$GITHUB_SHA" --environment "GitHub Actions / Ubuntu / Node 20 / Java 17 / PostgreSQL 16"
+      - name: Upload consolidated Word PDF Excel reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webin-qa-demo-consolidated-reports
+          path: |
+            Webin_QA_Demo/reports/generated/**
+            Webin_QA_Demo/test-results/**
+          if-no-files-found: warn
