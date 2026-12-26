@@ -40,7 +40,7 @@ jobs:
           cp ui-automation/playwright/playwright-results.xml test-results/playwright/ 2>/dev/null || true
           find api-testing/target/surefire-reports -name '*.xml' -exec cp {} test-results/api/ \; 2>/dev/null || true
           find ui-automation/selenium/target/surefire-reports -name '*.xml' -exec cp {} test-results/selenium/ \; 2>/dev/null || true
-          cp reports/manual-execution-template.csv test-results/manual-execution.csv
+          cp manual-qa/EXECUTION_LOG_TEMPLATE.csv test-results/manual-execution.csv
           python -m pip install -r reports/requirements.txt
           python reports/generate_reports.py --artifacts test-results --output reports/generated --commit "$GITHUB_SHA" --environment "GitHub Actions / Ubuntu / Node 20 / Java 17"
       - name: Upload test reports
