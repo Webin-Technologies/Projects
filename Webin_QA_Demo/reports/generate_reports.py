@@ -261,8 +261,8 @@ def main():
     for name,items in by_suite.items():
         stem=safe_name(name)
         write_docx(args.output/f"{stem}-report.docx",f"{name} Test Report",items,perf if name in ("Performance","Performance QA") else {},metadata,charts)
-        write_pdf(args.output/f"{stem}-report.pdf",f"{name} Test Report",items,perf if name=="Performance" else {},metadata)
-        write_xlsx(args.output/f"{stem}-report.xlsx",items,perf if name=="Performance" else {},{name:summarize(items)})
+        write_pdf(args.output/f"{stem}-report.pdf",f"{name} Test Report",items,perf if name in ("Performance","Performance QA") else {},metadata,charts)
+        write_xlsx(args.output/f"{stem}-report.xlsx",items,perf if name in ("Performance","Performance QA") else {},{name:summarize(items)})
     write_docx(args.output/"consolidated-qa-report.docx","Webin QA Demo — Consolidated QA Report",all_cases,perf,metadata,charts)
     write_pdf(args.output/"consolidated-qa-report.pdf","Webin QA Demo — Consolidated QA Report",all_cases,perf,metadata,charts)
     write_xlsx(args.output/"consolidated-qa-report.xlsx",all_cases,perf,summaries)
