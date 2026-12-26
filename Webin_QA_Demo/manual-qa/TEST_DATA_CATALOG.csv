@@ -1,0 +1,7 @@
+data_id,requirement_id,purpose,payload_or_value,expected,classification,cleanup
+DATA-001,REQ-002,Seeded product IDs,"101;102;103","Existing product records returned","Synthetic","No cleanup"
+DATA-002,REQ-003,Unknown product ID,99999,404 Product not found,Synthetic,"No cleanup"
+DATA-003,REQ-005,Valid product payload,"{""name"":""QA Demo Mouse"",""price"":799,""stock"":5}",201 Created,Synthetic,"In-memory app resets on restart"
+DATA-004,REQ-006,Blank name payload,"{""name"":"" "",""price"":799,""stock"":5}",400 Bad Request,Synthetic,"No cleanup"
+DATA-005,REQ-006,Zero price payload,"{""name"":""QA Demo Mouse"",""price"":0,""stock"":5}",400 Bad Request,Synthetic,"No cleanup"
+DATA-006,REQ-006,Negative stock payload,"{""name"":""QA Demo Mouse"",""price"":799,""stock"":-1}",400 Bad Request,Synthetic,"No cleanup"
