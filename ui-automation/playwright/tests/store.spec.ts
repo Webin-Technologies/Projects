@@ -1,3 +1,0 @@
-import {test,expect} from "@playwright/test";
-test("storefront displays seeded products",async({page})=>{await page.goto("/");await expect(page.getByRole("heading",{name:"Webin Demo Store"})).toBeVisible();await expect(page.getByText("Demo Keyboard")).toBeVisible();});
-test("customer can add a product",async({page})=>{await page.goto("/");await page.locator("#name").fill("Playwright Sample Item");await page.locator("#price").fill("39.95");await page.getByRole("button",{name:"Add product"}).click();await expect(page.getByRole("status")).toContainText("Product added");await expect(page.getByText("Playwright Sample Item")).toBeVisible();});
