@@ -1,22 +1,24 @@
-# Local Execution Runbook — First Complete QA Demonstration
+# Run the Webin QA Demo Locally
 
-This runbook is designed for Windows PowerShell. Run from a fresh clone of the repository.
+This guide is the practical starting point for executing the sample project on Windows PowerShell. It separates manual execution from automated suites and report generation.
 
-## 0. Prerequisites
+## 1. Prerequisites
 - Git
 - Node.js 20+ and npm
-- Python 3.10+ (only for report generation)
-- Java 17+ and Maven 3.9+ (for Java suites)
-- Playwright browser installation (installed in the Playwright project)
+- Python 3.10+ for report generation
+- Java 17+ and Maven 3.9+ for Java suites
+- PostgreSQL 15+ for database automation
+- JMeter 5.6+ for performance testing
+- Android emulator/device and Appium 2 only for the optional Android session smoke
 
-Open PowerShell and clone the repository if it is not already present:
+Clone and enter the repository:
 
 ```powershell
 git clone https://github.com/Webin-Technologies/Projects.git
 cd Projects
 ```
 
-## 1. Start the sample application
+## 2. Start and verify the sample application
 Terminal 1:
 
 ```powershell
@@ -25,32 +27,28 @@ npm install
 npm start
 ```
 
-Expected startup message: Webin QA demo listening on 3100.
+Expected message: `Webin QA demo listening on 3100`.
 
-Verify in Terminal 2:
+Terminal 2, from the repository root:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:3100/health
 Invoke-RestMethod http://127.0.0.1:3100/api/products
 ```
 
-Expected: health status UP and three synthetic product records. Do not continue if the app is not healthy.
+The health response should show UP and the catalogue should return three synthetic products. Stop and resolve setup errors before proceeding.
 
-## 2. Execute manual test cases
-Use:
-- `manual-qa/DETAILED_TEST_CASES.csv` as the designed test case catalogue.
-- `manual-qa/EXECUTION_LOG_TEMPLATE.csv` as the cycle execution log.
-- `manual-qa/TEST_DATA_CATALOG.csv` for repeatable test data.
+## 3. Manual QA execution
+Open:
+- [Demo requirements and acceptance criteria](../manual-qa/DEMO_REQUIREMENTS.md)
+- [Detailed test cases TC-001 to TC-014](../manual-qa/DETAILED_TEST_CASES.csv)
+- [Test data catalogue](../manual-qa/TEST_DATA_CATALOG.csv)
+- [Execution log](../manual-qa/EXECUTION_LOG_TEMPLATE.csv)
+- [Evidence and defect proof guide](../manual-qa/EVIDENCE_CAPTURE_GUIDE.md)
 
-Execute TC-001 through TC-014. For each case:
-1. Record build/commit, environment and browser/device.
-2. Follow the exact steps and compare actual with expected.
-3. Set PASS, FAIL, BLOCKED or NOT_RUN. Do not use PASS without executing.
-4. Add executor and timestamp with timezone.
-5. If failed, create a defect from `manual-qa/DEFECT_TEMPLATE.md` and link the Evidence ID.
-6. Capture evidence using `manual-qa/EVIDENCE_CAPTURE_GUIDE.md`.
+Execute each case and record actual outcome, build, environment, browser/device, executor and timestamp with timezone. Use PASS only when expected and actual results match. For a failure, create a defect with reproducible steps and evidence. Keep unexecuted cases NOT_RUN.
 
-API examples:
+Example API checks, from PowerShell:
 
 ```powershell
 Invoke-RestMethod http://127.0.0.1:3100/api/products/101
@@ -59,10 +57,10 @@ $body = @{ name = "QA Demo Mouse"; price = 799; stock = 5 } | ConvertTo-Json
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:3100/api/products -ContentType "application/json" -Body $body
 ```
 
-Note: products are held in memory. A server restart resets newly created products.
+The sample API stores products in memory. A server restart resets products created during a run.
 
-## 3. Run Playwright UI automation
-Open a third terminal from repository root:
+## 4. Playwright UI automation
+From repository root, open a new terminal:
 
 ```powershell
 cd Webin_QA_Demo/ui-automation/playwright
@@ -71,18 +69,24 @@ npx playwright install chromium
 npm test
 ```
 
-Artifacts:
+Expected artifacts after a completed run:
 - `playwright-report/index.html`
 - `playwright-results.xml`
-- failure traces under Playwright output folder
+- failure traces in the Playwright output folder
 
-The Playwright config starts the sample app automatically when it is not already running. If port 3100 is occupied, stop the other process or set a different BASE_URL and configure the app port consistently.
+The Playwright config starts the sample app if it is not already running. If port 3100 is occupied, stop the conflicting process first.
 
-## 4. API automation and other suites
-Run API Java suite from `Webin_QA_Demo/api-testing` with `mvn test`. Follow the DB, Selenium, mobile and JMeter README files for their own prerequisites. Do not report those suites as executed unless the relevant environment and artifacts exist.
+## 5. Other test disciplines
+- **API automation:** from `Webin_QA_Demo/api-testing`, run `mvn test` while the sample app is running.
+- **Selenium:** from `Webin_QA_Demo/ui-automation/selenium`, run `mvn test` while the sample app is running.
+- **Database:** create PostgreSQL database `webin_demo`, apply `Webin_QA_Demo/database-testing/sql/schema.sql`, set DB_URL, DB_USER and DB_PASSWORD, then run `mvn test` from `Webin_QA_Demo/database-testing`. This database lab is independent of the API's in-memory data.
+- **Mobile:** follow `Webin_QA_Demo/mobile-testing/README.md`. Android Appium is a session smoke test, not full application coverage. iOS is a manual checklist.
+- **Performance:** follow `Webin_QA_Demo/performance-testing/jmeter/README.md`. Run only against a system you own or are explicitly authorized to test.
 
-## 5. Generate reports
-From repository root:
+Do not report a suite as executed unless its environment was available and its output artifact exists.
+
+## 6. Generate reports from real artifacts
+From repository root, after a Playwright run:
 
 ```powershell
 python -m pip install -r Webin_QA_Demo/reports/requirements.txt
@@ -91,23 +95,16 @@ Copy-Item Webin_QA_Demo/ui-automation/playwright/playwright-results.xml test-res
 python Webin_QA_Demo/reports/generate_reports.py --artifacts test-results --output Webin_QA_Demo/reports/generated --commit LOCAL --environment "Windows / Chromium"
 ```
 
-Review the generated reports and compare their test counts with raw artifacts. Do not edit source results to make the summary look better.
+Review the generated Word, PDF and Excel files against the raw test artifacts. Missing artifacts must remain NOT_RUN; do not manually edit results to improve a summary.
 
-## 6. Sign-off and handover
-Complete:
-- `docs/templates/QA_SIGNOFF_TEMPLATE.md` for manual QA.
-- `docs/templates/QA_SIGNOFF_TEMPLATE.md` again for automation, clearly labelling the suite and run.
-- `manual-qa/TRACEABILITY.md` with actual requirement/test/defect/evidence links.
-- `reports/TEST_EXECUTION_REPORT.md` only from verified run outputs.
+## 7. Sign-off and handover
+Use:
+- [QA Sign-off Template](templates/QA_SIGNOFF_TEMPLATE.md)
+- [Timeline and Quality Gates](templates/QA_TIMELINE_AND_GATES.md)
+- [Requirements Traceability](../manual-qa/TRACEABILITY.md)
+- [Execution Report Template](../reports/TEST_EXECUTION_REPORT.md)
 
-The release owner, not QA alone, makes the final Go/No-Go decision.
+Complete a separate sign-off record for manual and automation scope. QA makes an evidence-based recommendation; the authorized release owner makes the final Go/No-Go decision.
 
-## 7. What to send back for review
-Share:
-1. Terminal output from the app health check.
-2. Playwright test summary and generated HTML/JUnit artifacts.
-3. Any failed test's sanitized screenshot/trace and defect record.
-4. Generated Word/PDF/Excel reports.
-5. Any setup errors with the full command and error text.
-
-Never share secrets or real customer data.
+## 8. What to share for review
+Share the health-check output, Playwright summary, generated reports and any failed-test evidence/defect record. Include the exact command and full error text if setup fails. Remove credentials, tokens and customer data before sharing.
