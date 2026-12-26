@@ -10,7 +10,7 @@ Webin Technologies demonstrates a structured QA delivery approach covering disco
 2. **[Demo requirements](Webin_QA_Demo/manual-qa/DEMO_REQUIREMENTS.md)** — sample business requirements and acceptance criteria.
 3. **[Detailed test cases](Webin_QA_Demo/manual-qa/DETAILED_TEST_CASES.csv)** and **[traceability](Webin_QA_Demo/manual-qa/TRACEABILITY.md)** — how requirements connect to execution and automation.
 4. **[Evidence and defect process](Webin_QA_Demo/manual-qa/EVIDENCE_CAPTURE_GUIDE.md)** — reproducible proof, defect reporting and retesting.
-5. **[QA report reference](Webin_QA_Demo/docs/QA_REPORT_CATALOG_AND_SAMPLES.md)** — what functional, UI, API, database, performance, mobile and regression reports contain.
+5. **[QA report reference](Webin_QA_Demo/docs/QA_REPORT_REFERENCE.md)** — what functional, UI, API, database, performance, mobile and regression reports contain.
 6. **[QA sign-off](Webin_QA_Demo/docs/templates/QA_SIGNOFF_TEMPLATE.md)** — release recommendation, residual risk and approval.
 7. **[Local execution runbook](Webin_QA_Demo/docs/LOCAL_EXECUTION_RUNBOOK.md)** — run the sample project and generate reports.
 
