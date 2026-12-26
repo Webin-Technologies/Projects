@@ -5,7 +5,7 @@ The report generator creates **per-suite** and **consolidated** Word (.docx), PD
 ## Supported inputs
 
 - JUnit XML: Maven Surefire (Selenium, REST Assured, JDBC, Appium) and any compatible JUnit XML producer.
-- Playwright: configure the JSON reporter or export JUnit XML into the artifact directory.
+- Playwright: the project config emits JUnit XML (playwright-results.xml), which the report generator imports.
 - JMeter: CSV JTL with column headers (include label, success, elapsed, Latency, timeStamp, responseCode).
 - Manual/mobile execution: copy manual-execution-template.csv to test-results/manual-execution.csv and fill actual status, result, defect, executor, timestamp and evidence.
 
