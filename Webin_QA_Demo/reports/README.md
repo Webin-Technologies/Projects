@@ -1,39 +1,47 @@
-# Automated QA Reporting
+# Generate Client-Ready QA Reports
 
-The report generator creates **per-suite** and **consolidated** Word (.docx), PDF and Excel (.xlsx) reports. Excel includes Summary, Test Details and Performance sheets plus a suite comparison chart. Reports are based on actual imported test artifacts; absent suites are labelled NOT RUN.
+The Python report generator creates individual suite reports and a consolidated report in Word (.docx), PDF and Excel (.xlsx), plus a JSON summary. It reads raw test artifacts; it does not execute tests or infer missing results.
 
 ## Supported inputs
 
-- JUnit XML: Maven Surefire (Selenium, REST Assured, JDBC, Appium) and any compatible JUnit XML producer.
-- Playwright: the project config emits JUnit XML (playwright-results.xml), which the report generator imports.
-- JMeter: CSV JTL with column headers (include label, success, elapsed, Latency, timeStamp, responseCode).
-- Manual/mobile execution: copy manual-execution-template.csv to test-results/manual-execution.csv and fill actual status, result, defect, executor, timestamp and evidence.
+| Input | Location / format | Notes |
+|---|---|---|
+| JUnit XML | Any nested `*.xml` under the artifact folder | Playwright JUnit XML and Maven Surefire XML |
+| Manual execution | `manual-execution.csv` at the artifact folder root | Copy the completed [execution log](../manual-qa/EXECUTION_LOG_TEMPLATE.csv); keep the expected column names |
+| JMeter | Any nested `*.jtl` CSV file | Include headers such as label, success, elapsed, Latency, timeStamp and responseCode |
+
+Manual status values accepted: PASS / PASSED, FAIL / FAILED, BLOCKED, SKIPPED and NOT_RUN. The generator normalizes PASS/FAIL. Pass rate is passed divided by passed plus failed; skipped, blocked and not-run are excluded and shown separately.
 
 ## Run locally
 
-From the project root:
+From the repository root:
 
-```bash
-python -m pip install -r reports/requirements.txt
-python reports/generate_reports.py --artifacts test-results --output reports/generated --commit LOCAL --environment "Windows 11 / Chrome"
+```powershell
+python -m pip install -r Webin_QA_Demo/reports/requirements.txt
+New-Item -ItemType Directory -Force test-results | Out-Null
+Copy-Item Webin_QA_Demo/manual-qa/EXECUTION_LOG_TEMPLATE.csv test-results/manual-execution.csv
+New-Item -ItemType Directory -Force test-results/ui | Out-Null
+Copy-Item Webin_QA_Demo/ui-automation/playwright/playwright-results.xml test-results/ui/playwright-results.xml
+python Webin_QA_Demo/reports/generate_reports.py --artifacts test-results --output Webin_QA_Demo/reports/generated --commit LOCAL --environment "Windows / Chromium"
 ```
 
-Place test artifacts under test-results/ first. Example:
-- test-results/api/TEST-com.webin.demo.ProductsApiTest.xml
-- test-results/selenium/TEST-com.webin.demo.StoreTest.xml
-- test-results/database/TEST-com.webin.demo.DatabaseIntegrityTest.xml
-- test-results/mobile/TEST-com.webin.demo.AndroidSessionSmokeTest.xml
-- test-results/performance/run.jtl
-- test-results/manual-execution.csv
+Only copy the Playwright XML after the suite has actually run. Fill the copied manual execution CSV from actual results before generating a client report.
 
-## Report contents
+## Outputs
 
-Each suite gets its own Word (.docx), PDF and Excel (.xlsx) report, plus a consolidated set in all three formats. Word/PDF embed execution charts and, when JTL exists, a response-time chart. Excel includes Summary, Test Details and Performance sheets with suite comparison and latency charts. Reports include run metadata, total/executed/passed/failed/skipped/blocked/not-run counts, pass rate only when tests actually executed, test-by-test status and duration, details/evidence, and JMeter throughput, error rate, average/median/p90/p95/p99/min/max latency where JTL samples exist.
+- Per-suite Word, PDF and Excel reports
+- Consolidated Word, PDF and Excel reports
+- `summary.json`
+- Execution summary chart and performance latency chart when source data exists
 
-## Important interpretation
+Excel contains Summary, Test Details and Performance sheets. Performance metrics are populated only when JMeter JTL data is supplied.
 
-- A missing artifact means NOT RUN, not PASS.
-- Manual tests must be entered with real execution status; untouched template rows stay NOT_RUN.
-- JMeter metrics are computed from the imported JTL only. They are not an SLA or production capacity claim.
-- CPU/memory, device model, OS/browser versions and tester identity are not guessed; add them as run metadata/evidence.
-- Reports are generated from test results; they do not make tests pass or execute tests themselves.
+## Interpretation and controls
+
+- Missing suite artifact means NOT RUN, not PASS.
+- Untouched manual rows remain NOT_RUN.
+- Pass rate excludes skipped, blocked and not-run cases.
+- JMeter metrics describe only the supplied JTL and its recorded workload; they are not an SLA or production capacity claim.
+- Device model, OS/browser versions, tester identity and resource telemetry are not guessed.
+- Preserve raw artifacts and compare generated counts with source results before delivery.
+- Do not publish generated files until reviewed for sensitive data and accuracy.
