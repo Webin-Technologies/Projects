@@ -33,12 +33,24 @@ jobs:
         run: cd api-testing && mvn -B test
       - name: Selenium UI automation
         run: cd ui-automation/selenium && mvn -B test
+      - name: Collect test results and generate reports
+        if: always()
+        run: |
+          mkdir -p test-results/playwright test-results/api test-results/selenium test-results/database reports/generated
+          cp ui-automation/playwright/playwright-results.xml test-results/playwright/ 2>/dev/null || true
+          find api-testing/target/surefire-reports -name '*.xml' -exec cp {} test-results/api/ \\; 2>/dev/null || true
+          find ui-automation/selenium/target/surefire-reports -name '*.xml' -exec cp {} test-results/selenium/ \\; 2>/dev/null || true
+          cp reports/manual-execution-template.csv test-results/manual-execution.csv
+          python -m pip install -r reports/requirements.txt
+          python reports/generate_reports.py --artifacts test-results --output reports/generated --commit "$GITHUB_SHA" --environment "GitHub Actions / Ubuntu / Node 20 / Java 17"
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: webin-qa-demo-reports
           path: |
+            Webin_QA_Demo/test-results/**
+            Webin_QA_Demo/reports/generated/**
             Webin_QA_Demo/**/target/surefire-reports/**
             Webin_QA_Demo/ui-automation/playwright/playwright-report/**
           if-no-files-found: warn
