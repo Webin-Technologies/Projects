@@ -41,7 +41,7 @@ The health response should show UP and the catalogue should return three synthet
 ## 3. Manual QA execution
 Open:
 - [Demo requirements and acceptance criteria](../manual-qa/DEMO_REQUIREMENTS.md)
-- [Detailed test cases TC-001 to TC-014](../manual-qa/DETAILED_TEST_CASES.csv)
+- [Detailed test cases TC-001 to TC-030](../manual-qa/DETAILED_TEST_CASES.csv)
 - [Test data catalogue](../manual-qa/TEST_DATA_CATALOG.csv)
 - [Execution log](../manual-qa/EXECUTION_LOG_TEMPLATE.csv)
 - [Evidence and defect proof guide](../manual-qa/EVIDENCE_CAPTURE_GUIDE.md)
