@@ -62,7 +62,7 @@ def load_manual(root):
     with file.open(encoding="utf-8-sig",newline="") as f:
         for row in csv.DictReader(f):
             suite=row.get("suite") or "Manual QA"
-            out[suite].append({"suite":suite,"test_id":row.get("test_id",""),"test_name":row.get("test_name") or row.get("test_id","Manual test"),"status":status_of(row.get("status")),"duration_s":0.0,"details":row.get("actual_result",""),"defect_id":row.get("defect_id",""),"evidence":row.get("evidence",""),"source":"manual-execution.csv","environment":row.get("environment",""),"build":row.get("build","")})
+            out[suite].append({"suite":suite,"test_id":row.get("test_id",""),"test_name":row.get("test_name") or row.get("test_id","Manual test"),"status":status_of(row.get("status")),"duration_s":0.0,"details":row.get("actual_result",""),"actual_result":row.get("actual_result",""),"defect_id":row.get("defect_id",""),"evidence":row.get("evidence",""),"source":"manual-execution.csv","environment":row.get("environment",""),"build":row.get("build","")})
     return out
 
 def load_jmeter(root):
@@ -269,11 +269,44 @@ document.getElementById('samples').innerHTML=(D.samples||[]).map(function(x){ret
 </script></body></html>"""
     path.write_text(template.replace("__DATA__", payload), encoding="utf-8")
 
+AUTO_CASE_MAP = {
+    ("store displays seeded products", "UI QA"): "TC-003",
+    ("add-to-cart action provides confirmation", "UI QA"): "TC-005",
+    ("small mobile viewport has no document-level horizontal overflow", "UI QA"): "TC-016",
+    ("seededProductIsVisible", "UI QA"): "TC-003",
+    ("addToCartShowsConfirmation", "UI QA"): "TC-005",
+    ("health", "API QA"): "TC-015",
+    ("listProducts", "API QA"): "TC-002",
+    ("getKnownProduct", "API QA"): "TC-007",
+    ("createProduct", "API QA"): "TC-009",
+    ("rejectInvalidPrice", "API QA"): "TC-012",
+    ("unknownProductReturns404", "API QA"): "TC-008",
+    ("canInsertAndReadProduct", "Database QA"): "TC-022",
+    ("negativeStockIsRejected", "Database QA"): "TC-023",
+}
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--artifacts",type=Path,default=DEFAULT_ARTIFACTS);p.add_argument("--output",type=Path,default=DEFAULT_OUTPUT);p.add_argument("--commit",default="unknown");p.add_argument("--environment",default="not supplied");p.add_argument("--build",default="not supplied");p.add_argument("--project",default="Webin QA Demo");a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
-    by=load_junit(a.artifacts)
-    for name,items in load_manual(a.artifacts).items():by[name].extend(items)
+    by=load_manual(a.artifacts)
+    automated=load_junit(a.artifacts)
+    indexed={x.get("test_id"):x for items in by.values() for x in items if x.get("test_id")}
+    for discipline,items in automated.items():
+        for result in items:
+            mapped=AUTO_CASE_MAP.get((result.get("test_name",""),discipline))
+            if mapped and mapped in indexed:
+                target=indexed[mapped]
+                prior=target.get("status","NOT_RUN")
+                current=result["status"]
+                rank={"NOT_RUN":0,"SKIPPED":1,"BLOCKED":2,"PASSED":3,"FAILED":4,"ERROR":5}
+                target["status"]=current if rank.get(current,0)>rank.get(prior,0) else prior
+                source_name=Path(result.get("source","")).parts[0] if result.get("source") else discipline
+                detail=f'{discipline}: {current} ({result.get("test_name","")})'
+                target["actual_result"]="; ".join(x for x in [target.get("actual_result",""),detail] if x)
+                target["source"]="; ".join(sorted(set([x for x in target.get("source","").split("; ") if x]+[result.get("source","")])))
+                target.setdefault("automation_evidence",[]).append({"discipline":discipline,"test_name":result.get("test_name"),"status":current,"duration_s":result.get("duration_s",0),"details":result.get("details","")})
+            else:
+                by[discipline].append(result)
     samples=load_jmeter(a.artifacts)
     if samples:
         by["Performance QA"]=[{"suite":"Performance QA","test_id":"JMETER","test_name":"JMeter sample aggregate","status":"PASSED" if all(x["success"] for x in samples) else "FAILED","duration_s":0,"details":f'{len(samples)} samples; failed={sum(not x["success"] for x in samples)}',"source":"JTL"}]
