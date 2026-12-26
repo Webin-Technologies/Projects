@@ -28,7 +28,7 @@ Place test artifacts under test-results/ first. Example:
 
 ## Report contents
 
-Each report includes run metadata, total/executed/passed/failed/skipped/blocked/not-run counts, pass rate only when tests actually executed, test-by-test status and duration, details/evidence, and JMeter throughput, error rate, average/median/p90/p95/p99/min/max latency where JTL samples exist.
+Each suite gets its own Word (.docx), PDF and Excel (.xlsx) report, plus a consolidated set in all three formats. Word/PDF embed execution charts and, when JTL exists, a response-time chart. Excel includes Summary, Test Details and Performance sheets with suite comparison and latency charts. Reports include run metadata, total/executed/passed/failed/skipped/blocked/not-run counts, pass rate only when tests actually executed, test-by-test status and duration, details/evidence, and JMeter throughput, error rate, average/median/p90/p95/p99/min/max latency where JTL samples exist.
 
 ## Important interpretation
 
