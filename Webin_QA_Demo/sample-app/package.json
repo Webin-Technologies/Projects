@@ -1,0 +1,9 @@
+{
+  "name": "webin-qa-demo-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic storefront/API for Webin QA demonstrations",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node server.js" },
+  "dependencies": { "express": "^4.21.2" }
+}
