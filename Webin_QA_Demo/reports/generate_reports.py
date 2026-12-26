@@ -208,6 +208,11 @@ def write_xlsx(path, cases, perf, suite_summaries):
     perfws.append(["Metric","Value","Unit"])
     units={"samples":"samples","success":"samples","errors":"samples","error_rate":"%","avg_ms":"ms","median_ms":"ms","p90_ms":"ms","p95_ms":"ms","p99_ms":"ms","min_ms":"ms","max_ms":"ms","throughput_rps":"requests/sec"}
     for k,v in perf.items(): perfws.append([k,round(v,3) if isinstance(v,float) else v,units.get(k,"")])
+    if perf:
+        pchart=BarChart(); pchart.title="JMeter response-time distribution"; pchart.y_axis.title="Milliseconds"
+        pchart.add_data(Reference(perfws,min_col=2,min_row=2,max_row=perfws.max_row),titles_from_data=False)
+        pchart.set_categories(Reference(perfws,min_col=1,min_row=2,max_row=perfws.max_row))
+        pchart.height=8; pchart.width=14; perfws.add_chart(pchart,"E2")
     for sheet in wb.worksheets:
         for col in sheet.columns:
             letter=get_column_letter(col[0].column)
