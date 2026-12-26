@@ -35,6 +35,17 @@ The existing `reports/manual-execution-template.csv` is a compact execution-impo
 
 All sample CSV rows and report figures are illustrative, not evidence of actual test execution. Use real build/environment identifiers and attach verified evidence before issuing a client report.
 
+## Runnable end-to-end demonstration
+
+Start with the [Local Execution Runbook](docs/LOCAL_EXECUTION_RUNBOOK.md). The first connected sample uses the existing synthetic storefront and includes:
+- [Demo requirements, stories and acceptance criteria](manual-qa/DEMO_REQUIREMENTS.md)
+- [Detailed test cases TC-001 to TC-014](manual-qa/DETAILED_TEST_CASES.csv)
+- [Test data catalogue](manual-qa/TEST_DATA_CATALOG.csv)
+- [Execution log template](manual-qa/EXECUTION_LOG_TEMPLATE.csv)
+- [Evidence capture and defect proof guide](manual-qa/EVIDENCE_CAPTURE_GUIDE.md)
+
+The designed test cases start as NOT_RUN. Execute them locally, capture evidence and record actual outcomes before generating or sharing client-facing execution reports. The demo defect in the evidence guide is explicitly a training simulation, not a real finding.
+
 ## Coverage
 
 | Discipline | Assets | Status |
