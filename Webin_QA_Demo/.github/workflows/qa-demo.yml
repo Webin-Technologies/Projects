@@ -1,0 +1,75 @@
+name: Webin QA Demo CI
+on:
+  push:
+    paths: ['Webin_QA_Demo/**']
+  pull_request:
+    paths: ['Webin_QA_Demo/**']
+  workflow_dispatch:
+jobs:
+  api-and-ui:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Webin_QA_Demo
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Install app dependencies
+        run: cd sample-app && npm install
+      - name: Start sample app
+        run: cd sample-app && (npm start > /tmp/webin-demo.log 2>&1 &)
+      - name: Wait for app health
+        run: npx --yes wait-on http://127.0.0.1:3100/health
+      - name: Playwright tests
+        run: cd ui-automation/playwright && npm install && npx playwright install --with-deps chromium && npm test
+      - name: API automation
+        run: cd api-testing && mvn -B test
+      - name: Selenium UI automation
+        run: cd ui-automation/selenium && mvn -B test
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webin-qa-demo-reports
+          path: |
+            Webin_QA_Demo/**/target/surefire-reports/**
+            Webin_QA_Demo/ui-automation/playwright/playwright-report/**
+          if-no-files-found: warn
+  database-tests:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: webin_demo
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d webin_demo"
+          --health-interval 10s --health-timeout 5s --health-retries 5
+    defaults:
+      run:
+        working-directory: Webin_QA_Demo/database-testing
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - name: Create schema
+        run: PGPASSWORD=postgres psql -h localhost -U postgres -d webin_demo -f sql/schema.sql
+      - name: JDBC tests
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/webin_demo
+          DB_USER: postgres
+          DB_PASSWORD: postgres
+        run: mvn -B test
