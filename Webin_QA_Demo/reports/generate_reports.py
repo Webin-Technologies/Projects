@@ -16,6 +16,10 @@ from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.chart import BarChart, Reference
 from openpyxl.utils import get_column_letter
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+from reportlab.platypus import Image as PDFImage
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTIFACTS = ROOT / "test-results"
@@ -127,7 +131,7 @@ def perf_stats(samples):
 
 def safe_name(name): return "".join(c.lower() if c.isalnum() else "-" for c in name).strip("-")
 
-def write_docx(path, title, cases, perf, metadata):
+def write_docx(path, title, cases, perf, metadata, chart_paths=None):
     doc=Document()
     doc.add_heading(title,0)
     doc.add_paragraph("Evidence-based report. Values are derived from supplied test artifacts; missing artifacts are reported as NOT RUN.")
@@ -141,6 +145,11 @@ def write_docx(path, title, cases, perf, metadata):
     if perf:
         doc.add_heading("Performance metrics (JMeter)",1)
         for k,v in perf.items(): doc.add_paragraph(f"{k}: {v:.2f}" if isinstance(v,float) else f"{k}: {v}")
+    if chart_paths and chart_paths.get("summary"):
+        doc.add_heading("Execution charts",1)
+        doc.add_picture(str(chart_paths["summary"]), width=Inches(6.2))
+    if chart_paths and chart_paths.get("performance") and perf:
+        doc.add_picture(str(chart_paths["performance"]), width=Inches(6.2))
     doc.add_heading("Test case details",1)
     table=doc.add_table(rows=1, cols=5); table.style="Light Shading Accent 1"
     for cell,text in zip(table.rows[0].cells,["Suite","Test","Status","Duration (s)","Details / Evidence"]): cell.text=text
@@ -152,7 +161,7 @@ def write_docx(path, title, cases, perf, metadata):
     doc.add_paragraph("A missing suite artifact is not a pass. Performance numbers describe only the JTL workload and environment used; they are not an SLA or production capacity claim. Attach device, browser, OS, build and environment metadata when available.")
     doc.save(path)
 
-def write_pdf(path, title, cases, perf, metadata):
+def write_pdf(path, title, cases, perf, metadata, chart_paths=None):
     styles=getSampleStyleSheet()
     story=[Paragraph(title,styles["Title"]),Paragraph("Evidence-based report; missing artifacts are NOT RUN.",styles["Normal"]),Spacer(1,10),
            Paragraph("Generated: "+datetime.now(timezone.utc).isoformat(),styles["Normal"]),Paragraph("Execution metadata",styles["Heading2"])]
@@ -164,6 +173,10 @@ def write_pdf(path, title, cases, perf, metadata):
     if perf:
         story.append(Paragraph("Performance metrics (JMeter)",styles["Heading2"]))
         for k,v in perf.items(): story.append(Paragraph(f"{k}: {v:.2f}" if isinstance(v,float) else f"{k}: {v}",styles["BodyText"]))
+    if chart_paths and chart_paths.get("summary"):
+        story += [Paragraph("Execution charts",styles["Heading2"]), PDFImage(str(chart_paths["summary"]),width=420,height=220)]
+    if chart_paths and chart_paths.get("performance") and perf:
+        story.append(PDFImage(str(chart_paths["performance"]),width=420,height=220))
     story.append(Paragraph("Test case details",styles["Heading2"]))
     data=[["Suite","Test","Status","Duration s","Details / Evidence"]]
     for x in cases: data.append([x.get("suite",""),x.get("test_name",""),x.get("status",""),f"{x.get('duration_s',0):.3f}",(x.get("details") or x.get("evidence") or x.get("source",""))[:180]])
@@ -202,6 +215,27 @@ def write_xlsx(path, cases, perf, suite_summaries):
         sheet.sheet_view.showGridLines=False
     wb.save(path)
 
+def build_charts(output, summaries, perf):
+    paths={}
+    names=list(summaries.keys())
+    if names:
+        fig,ax=plt.subplots(figsize=(10,4))
+        passed=[summaries[n]["passed"] for n in names]
+        failed=[summaries[n]["failed"] for n in names]
+        ax.bar(names,passed,label="Passed")
+        ax.bar(names,failed,bottom=passed,label="Failed")
+        ax.set_ylabel("Test cases"); ax.set_title("Execution summary by suite")
+        ax.tick_params(axis="x",rotation=25); ax.legend(); fig.tight_layout()
+        paths["summary"]=output/"execution-summary.png"; fig.savefig(paths["summary"],dpi=140); plt.close(fig)
+    if perf:
+        labels=["Average","Median","P90","P95","P99","Maximum"]
+        values=[perf[k] for k in ("avg_ms","median_ms","p90_ms","p95_ms","p99_ms","max_ms")]
+        fig,ax=plt.subplots(figsize=(8,3.5))
+        ax.bar(labels,values); ax.set_ylabel("Milliseconds"); ax.set_title("JMeter response-time distribution")
+        fig.tight_layout(); paths["performance"]=output/"performance-latency.png"
+        fig.savefig(paths["performance"],dpi=140); plt.close(fig)
+    return paths
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--artifacts",type=Path,default=DEFAULT_ARTIFACTS)
@@ -218,13 +252,14 @@ def main():
     all_cases=[x for values in by_suite.values() for x in values]
     metadata={"Commit":args.commit,"Environment":args.environment,"Artifact directory":str(args.artifacts)}
     summaries={name:summarize(items) for name,items in by_suite.items()}
+    charts=build_charts(args.output,summaries,perf)
     for name,items in by_suite.items():
         stem=safe_name(name)
-        write_docx(args.output/f"{stem}-report.docx",f"{name} Test Report",items,perf if name=="Performance" else {},metadata)
+        write_docx(args.output/f"{stem}-report.docx",f"{name} Test Report",items,perf if name in ("Performance","Performance QA") else {},metadata,charts)
         write_pdf(args.output/f"{stem}-report.pdf",f"{name} Test Report",items,perf if name=="Performance" else {},metadata)
         write_xlsx(args.output/f"{stem}-report.xlsx",items,perf if name=="Performance" else {},{name:summarize(items)})
-    write_docx(args.output/"consolidated-qa-report.docx","Webin QA Demo — Consolidated QA Report",all_cases,perf,metadata)
-    write_pdf(args.output/"consolidated-qa-report.pdf","Webin QA Demo — Consolidated QA Report",all_cases,perf,metadata)
+    write_docx(args.output/"consolidated-qa-report.docx","Webin QA Demo — Consolidated QA Report",all_cases,perf,metadata,charts)
+    write_pdf(args.output/"consolidated-qa-report.pdf","Webin QA Demo — Consolidated QA Report",all_cases,perf,metadata,charts)
     write_xlsx(args.output/"consolidated-qa-report.xlsx",all_cases,perf,summaries)
     (args.output/"summary.json").write_text(json.dumps({"metadata":metadata,"suites":summaries,"performance":perf},indent=2),encoding="utf-8")
     print(f"Reports generated in {args.output}")
