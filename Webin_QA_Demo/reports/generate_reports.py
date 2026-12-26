@@ -285,6 +285,30 @@ AUTO_CASE_MAP = {
     ("negativeStockIsRejected", "Database QA"): "TC-023",
 }
 
+
+def write_downloads(path, suites):
+    """Create a simple page with direct links to every generated report format."""
+    rows=[]
+    names=[("Consolidated QA","consolidated-qa")]
+    names += [(name,"".join(c.lower() if c.isalnum() else "-" for c in name).strip("-")) for name in suites]
+    for label,stem in names:
+        for ext,kind in [("pdf","PDF"),("docx","Word"),("xlsx","Excel")]:
+            filename=f"{stem}-report.{ext}" if stem!="consolidated-qa" else f"consolidated-qa-report.{ext}"
+            if (path.parent/filename).exists():
+                rows.append(f'<tr><td>{label}</td><td>{kind}</td><td><a download href="{filename}">Download {kind}</a></td></tr>')
+    html="""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Webin Technologies | Download QA Reports</title><style>
+body{margin:0;background:#f4f7fb;color:#1e293b;font:15px/1.5 Arial,sans-serif}
+header{background:#17365d;color:white;padding:28px max(20px,calc((100% - 1000px)/2))}
+main{max-width:1000px;margin:28px auto;padding:0 18px}.panel{background:white;border:1px solid #dbe3ed;border-radius:12px;padding:20px}
+h1{margin:0 0 5px}h2{color:#17365d}a{color:#145da0;font-weight:600}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid #dbe3ed}th{background:#edf3f9;color:#17365d}
+nav{margin-top:12px}nav a{color:white;margin-right:18px}footer{color:#64748b;font-size:12px;margin-top:18px}
+</style></head><body><header><h1>Webin Technologies | QA Report Downloads</h1><p>Choose the report discipline and file format.</p><nav><a href="index.html">View execution dashboard</a></nav></header>
+<main><section class="panel"><h2>Available reports</h2><table><thead><tr><th>Report</th><th>Format</th><th>Action</th></tr></thead><tbody>__ROWS__</tbody></table>
+<footer>Reports are generated from the latest published workflow artifacts. Check the report's build, commit and environment before using it for a release decision. Missing test evidence remains NOT RUN.</footer></section></main></body></html>"""
+    path.write_text(html.replace("__ROWS__","".join(rows)),encoding="utf-8")
+
 def main():
     p=argparse.ArgumentParser();p.add_argument("--artifacts",type=Path,default=DEFAULT_ARTIFACTS);p.add_argument("--output",type=Path,default=DEFAULT_OUTPUT);p.add_argument("--commit",default="unknown");p.add_argument("--environment",default="not supplied");p.add_argument("--build",default="not supplied");p.add_argument("--project",default="Webin QA Demo");a=p.parse_args()
     a.output.mkdir(parents=True,exist_ok=True)
@@ -328,6 +352,7 @@ def main():
     write_xlsx(a.output/"consolidated-qa-report.xlsx",cases,suites,perf,samples)
     (a.output/"summary.json").write_text(json.dumps({"metadata":metadata,"suites":suites,"performance":perf},indent=2),encoding="utf-8")
     write_html(a.output/"index.html",cases,suites,perf,samples,metadata,charts)
+    write_downloads(a.output/"downloads.html",suites)
     print(f"Generated {len(list(a.output.iterdir()))} report assets in {a.output}; test cases={len(cases)}; JMeter samples={len(samples)}")
 
 if __name__=="__main__":main()
