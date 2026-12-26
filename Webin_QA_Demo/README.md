@@ -11,6 +11,18 @@ A self-contained synthetic QA portfolio project covering manual QA, mobile testi
 - [Engagement Deliverables](docs/ENGAGEMENT_DELIVERABLES.md) — before/during/after engagement checklist and status update format.
 - [Practical Demo Walkthrough](docs/DEMO_WALKTHROUGH.md) — preparation, run sequence and evidence checklist.
 
+## Test management, defects and sign-off
+
+The detailed templates and operating standards are in [docs/templates](docs/templates/TEST_MANAGEMENT_GUIDE.md):
+- [Detailed test case CSV](docs/templates/DETAILED_TEST_CASE_TEMPLATE.csv)
+- [Defect report template](docs/templates/DEFECT_REPORT_TEMPLATE.md)
+- [Evidence register CSV](docs/templates/EVIDENCE_REGISTER.csv)
+- [QA sign-off template](docs/templates/QA_SIGNOFF_TEMPLATE.md)
+- [QA timeline and approval gates](docs/templates/QA_TIMELINE_AND_GATES.md)
+- [Test management standards](docs/templates/TEST_MANAGEMENT_GUIDE.md)
+
+The existing `reports/manual-execution-template.csv` is a compact execution-import file for report generation, not a replacement for the detailed test case sheet. Use the detailed case sheet for design and traceability, and record each execution with its build/environment, status, defect and evidence references.
+
 ## Coverage
 
 | Discipline | Assets | Status |
