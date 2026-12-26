@@ -11,3 +11,4 @@ TS-009,REQ-006,API,Reject invalid stock,App running,"POST stock -1 and 1.5","HTT
 TS-010,REQ-007,API,Health endpoint status,App running,"GET /health","HTTP 200 and status UP",High,API,TC-011
 TS-011,REQ-008,Responsive,Small viewport layout,App running,"Open at 360x800 viewport","No document-level horizontal overflow",Medium,UI,TC-012
 TS-012,REQ-009,Accessibility,Keyboard operation of add-to-cart,App running,"Tab to button and press Enter","Button is keyboard operable and confirmation announced",Medium,Accessibility,TC-013
+TS-013,REQ-002,Store,Verify product card price and stock match API data,App running,"Compare product cards with GET /api/products","Displayed price and stock match API response",Medium,Functional,TC-014
