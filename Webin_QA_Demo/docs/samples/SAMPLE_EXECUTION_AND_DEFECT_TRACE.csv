@@ -1,4 +1,0 @@
-execution_id,requirement_id,test_case_id,build,environment,execution_status,defect_id,evidence_id,retest_execution_id,retest_status,automation_id,data_label
-EX-001,REQ-001,TC-001,demo-build-1,QA,PASS,,EV-001,,,,"AUTO-001",ILLUSTRATIVE
-EX-002,REQ-002,TC-002,demo-build-1,QA,FAIL,DEMO-DEF-001,EV-002,RT-001,PASS,AUTO-002,ILLUSTRATIVE
-EX-003,REQ-003,TC-003,demo-build-1,QA,BLOCKED,,,,"",,ILLUSTRATIVE
