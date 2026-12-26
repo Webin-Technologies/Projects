@@ -1,47 +1,38 @@
-# Generate Client-Ready QA Reports
+# Client-Ready QA Reporting
 
-The Python report generator creates individual suite reports and a consolidated report in Word (.docx), PDF and Excel (.xlsx), plus a JSON summary. It reads raw test artifacts; it does not execute tests or infer missing results.
+Generate individual discipline reports and a consolidated report from actual test artifacts. Outputs include Word, PDF and Excel plus JSON and charts. The generator does not execute tests or invent results.
 
-## Supported inputs
+## Supported evidence
+- JUnit XML: Playwright, Selenium, REST Assured, JDBC/JUnit and Appium, placed in nested folders.
+- Manual execution: `manual-execution.csv` at artifact root with columns `test_id,suite,status,actual_result,defect_id,environment,executed_by,executed_at,evidence,cycle_id,build,device_browser,notes`.
+- JMeter JTL: CSV with headers `timeStamp,elapsed,label,responseCode,success,Latency,threadName`.
 
-| Input | Location / format | Notes |
-|---|---|---|
-| JUnit XML | Any nested `*.xml` under the artifact folder | Playwright JUnit XML and Maven Surefire XML |
-| Manual execution | `manual-execution.csv` at the artifact folder root | Copy the completed [execution log](../manual-qa/EXECUTION_LOG_TEMPLATE.csv); keep the expected column names |
-| JMeter | Any nested `*.jtl` CSV file | Include headers such as label, success, elapsed, Latency, timeStamp and responseCode |
+Statuses accepted: PASS/PASSED, FAIL/FAILED, ERROR, BLOCKED, SKIPPED, NOT_RUN. Pass rate = passed / (passed + failed + error); blocked, skipped and not-run are excluded. Completion = executed / planned. Missing artifacts remain NOT RUN.
 
-Manual status values accepted: PASS / PASSED, FAIL / FAILED, BLOCKED, SKIPPED and NOT_RUN. The generator normalizes PASS/FAIL. Pass rate is passed divided by passed plus failed; skipped, blocked and not-run are excluded and shown separately.
-
-## Run locally
-
-From the repository root:
-
+## Generate reports (PowerShell)
+From repository root:
 ```powershell
 python -m pip install -r Webin_QA_Demo/reports/requirements.txt
 New-Item -ItemType Directory -Force test-results | Out-Null
 Copy-Item Webin_QA_Demo/manual-qa/EXECUTION_LOG_TEMPLATE.csv test-results/manual-execution.csv
-New-Item -ItemType Directory -Force test-results/ui | Out-Null
-Copy-Item Webin_QA_Demo/ui-automation/playwright/playwright-results.xml test-results/ui/playwright-results.xml
-python Webin_QA_Demo/reports/generate_reports.py --artifacts test-results --output Webin_QA_Demo/reports/generated --commit LOCAL --environment "Windows / Chromium"
+python Webin_QA_Demo/reports/generate_reports.py --artifacts test-results --output Webin_QA_Demo/reports/generated --commit LOCAL --build DEMO --environment "Windows / Chromium"
 ```
+Copy only real JUnit XML and JMeter JTL files after the relevant tests have run. Complete manual rows using observed results before generating client reports.
 
-Only copy the Playwright XML after the suite has actually run. Fill the copied manual execution CSV from actual results before generating a client report.
+## Deliverables
+For each available discipline: Word, PDF and Excel. Consolidated Word/PDF/Excel, JSON summary, execution-by-discipline chart, and JMeter latency-percentile/response-code charts when JTL data exists. Excel contains Executive Summary, Test Case Details, JMeter Performance and JMeter Samples sheets.
 
-## Outputs
+## Discipline interpretation
+- UI: browser/viewport context, suite results, failure diagnostics and trace/screenshot references from supplied result files.
+- API: JUnit outcome and test-level evidence; endpoint response-code analytics require API result exports.
+- Database: JDBC/JUnit results; SQL integrity details require sanitized query evidence.
+- Mobile: Appium test outcomes; attach device/OS/app build and logs. Current Android starter is session smoke only, iOS is manual checklist.
+- Performance: sample count, error rate, average/median/p90/p95/p99/min/max latency, throughput where timestamps permit, response-code distribution and charts.
 
-- Per-suite Word, PDF and Excel reports
-- Consolidated Word, PDF and Excel reports
-- `summary.json`
-- Execution summary chart and performance latency chart when source data exists
-
-Excel contains Summary, Test Details and Performance sheets. Performance metrics are populated only when JMeter JTL data is supplied.
-
-## Interpretation and controls
-
-- Missing suite artifact means NOT RUN, not PASS.
-- Untouched manual rows remain NOT_RUN.
-- Pass rate excludes skipped, blocked and not-run cases.
-- JMeter metrics describe only the supplied JTL and its recorded workload; they are not an SLA or production capacity claim.
-- Device model, OS/browser versions, tester identity and resource telemetry are not guessed.
-- Preserve raw artifacts and compare generated counts with source results before delivery.
-- Do not publish generated files until reviewed for sensitive data and accuracy.
+## Delivery safeguards
+- A missing artifact is NOT RUN, not PASS.
+- JMeter results describe only the supplied JTL and workload, not production capacity or an SLA.
+- Do not interpret a passing Android session smoke as full mobile application coverage.
+- Keep secrets and personal data out of evidence.
+- Review generated values against raw artifacts before sending to a client.
+- The generator has not been validated against every possible vendor-specific JUnit/JTL format; check parsing for each project before delivery.
