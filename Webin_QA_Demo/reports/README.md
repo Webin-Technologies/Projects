@@ -19,6 +19,9 @@ python Webin_QA_Demo/reports/generate_reports.py --artifacts test-results --outp
 ```
 Copy only real JUnit XML and JMeter JTL files after the relevant tests have run. Complete manual rows using observed results before generating client reports.
 
+## Result correlation and duplicate prevention
+The execution template is the canonical 30-case inventory. CI automation results are mapped back to their canonical test IDs (Playwright/Selenium, REST Assured and JDBC). Multiple framework runs for the same test ID update one test-case record rather than increasing the planned-test total. If any mapped execution attempt fails or errors, the canonical case is reported as failed/error. Unmapped automation tests remain separate execution records and should be reviewed before client sign-off.
+
 ## Deliverables
 For each available discipline: Word, PDF and Excel. Consolidated Word/PDF/Excel, JSON summary, execution-by-discipline chart, and JMeter latency-percentile/response-code charts when JTL data exists. Excel contains Executive Summary, Test Case Details, JMeter Performance and JMeter Samples sheets.
 
