@@ -1,0 +1,8 @@
+node_modules/
+target/
+playwright-report/
+test-results/
+*.jtl
+html-report/
+.env
+.DS_Store
