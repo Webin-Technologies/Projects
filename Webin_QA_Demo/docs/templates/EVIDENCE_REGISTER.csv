@@ -1,0 +1,2 @@
+Evidence_ID,Test_Case_ID,Defect_ID,Requirement_ID,Evidence_Type,File_Name_or_Link,Captured_At_Timezone,Environment,Build_Version,Device_Browser,Description,Redaction_Checked,Access_Restricted,Owner,Retention_or_Expiry,Notes
+EV-001,TC-001,,,Screenshot,login-success.png,,,,,Successful login result,Yes,Yes,,,Replace example with actual evidence
