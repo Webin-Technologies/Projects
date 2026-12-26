@@ -20,7 +20,7 @@ from openpyxl.utils import get_column_letter
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARTIFACTS = ROOT / "test-results"
 DEFAULT_OUTPUT = ROOT / "reports" / "generated"
-KNOWN = ["Playwright", "Selenium", "API Automation", "Database Automation", "Mobile Automation", "Manual QA", "Performance"]
+KNOWN = ["Playwright", "Selenium", "API Automation", "Database Automation", "Mobile Automation", "Manual QA", "Mobile QA", "Database QA", "Performance QA"]
 
 def classify(path: Path) -> str:
     p = str(path).lower()
