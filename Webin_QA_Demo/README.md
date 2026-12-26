@@ -23,6 +23,18 @@ The detailed templates and operating standards are in [docs/templates](docs/temp
 
 The existing `reports/manual-execution-template.csv` is a compact execution-import file for report generation, not a replacement for the detailed test case sheet. Use the detailed case sheet for design and traceability, and record each execution with its build/environment, status, defect and evidence references.
 
+## End-to-end QA operating model and report examples
+
+- [Complete QA lifecycle and operating model](docs/QA_LIFECYCLE_AND_OPERATING_MODEL.md) — discovery, requirements, user stories, acceptance criteria, strategy, scenarios, test cases, readiness, manual execution, defect triage, retest, regression, reporting, sign-off, automation, maintenance and continuous regression.
+- [QA report catalogue and sample views](docs/QA_REPORT_CATALOG_AND_SAMPLES.md) — functional, UI automation, API, performance, database, mobile, regression, defect and sign-off report examples.
+- [QA lifecycle diagram (SVG)](docs/QA_LIFECYCLE.svg)
+- [Sample QA dashboard mock-up (SVG)](docs/QA_REPORT_DASHBOARD.svg)
+- [Sample requirements and user stories](docs/samples/SAMPLE_REQUIREMENTS_AND_USER_STORIES.csv)
+- [Sample test scenarios](docs/samples/SAMPLE_TEST_SCENARIOS.csv)
+- [Sample execution, defect and retest traceability](docs/samples/SAMPLE_EXECUTION_AND_DEFECT_TRACE.csv)
+
+All sample CSV rows and report figures are illustrative, not evidence of actual test execution. Use real build/environment identifiers and attach verified evidence before issuing a client report.
+
 ## Coverage
 
 | Discipline | Assets | Status |
