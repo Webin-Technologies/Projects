@@ -12,8 +12,9 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.section import WD_ORIENT
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
-from reportlab.lib.styles import getSampleStyleSheet
+from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
 from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle, PageBreak, Image as PDFImage
+from xml.sax.saxutils import escape
 from openpyxl import Workbook
 from openpyxl.styles import Font, PatternFill, Alignment
 from openpyxl.chart import BarChart, Reference
@@ -141,7 +142,7 @@ def discipline_insights(name,cases,samples,perf):
     return lines
 
 def write_docx(path,title,cases,suite_summaries,perf,samples,metadata,charts,name):
-    d=Document(); sec=d.sections[0]; sec.top_margin=Inches(.55); sec.bottom_margin=Inches(.55)
+    d=Document(); sec=d.sections[0]; sec.orientation=WD_ORIENT.LANDSCAPE; sec.page_width,sec.page_height=sec.page_height,sec.page_width; sec.top_margin=Inches(.45); sec.bottom_margin=Inches(.45); sec.left_margin=Inches(.45); sec.right_margin=Inches(.45)
     p=d.add_paragraph(); p.alignment=WD_ALIGN_PARAGRAPH.CENTER; r=p.add_run(title); r.bold=True; r.font.size=Pt(22); r.font.color.rgb=RGBColor(23,54,93)
     p=d.add_paragraph("Evidence-based QA delivery report"); p.alignment=WD_ALIGN_PARAGRAPH.CENTER
     d.add_heading("1. Engagement and execution context",1)
@@ -180,8 +181,11 @@ def write_pdf(path,title,cases,perf,samples,metadata,charts,name):
         for key in ("latency","codes"):
             if charts.get(key):story.append(PDFImage(str(charts[key]),width=440,height=200))
     story.append(Paragraph("5. Detailed test results",st["Heading2"]))
-    data=[["Suite","Test ID","Test","Status","Seconds","Defect","Evidence"]]+[[x.get("suite",""),x.get("test_id",""),x.get("test_name","")[:60],x["status"],f'{x.get("duration_s",0):.2f}',x.get("defect_id",""),x.get("evidence","")] for x in cases]
-    story.append(Table(data,repeatRows=1,colWidths=[75,55,190,55,45,55,75],style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#17365D")),("TEXTCOLOR",(0,0),(-1,0),colors.white),("GRID",(0,0),(-1,-1),.3,colors.grey),("FONTSIZE",(0,0),(-1,-1),7),("VALIGN",(0,0),(-1,-1),"TOP"),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#EEF3F8")])])))
+    cell_style=ParagraphStyle("ReportCell",parent=st["BodyText"],fontName="Helvetica",fontSize=6.5,leading=8,spaceAfter=0)
+    head_style=ParagraphStyle("ReportHead",parent=cell_style,fontName="Helvetica-Bold",textColor=colors.white)
+    raw=[["Suite","Test ID","Test","Status","Seconds","Defect","Evidence"]]+[[x.get("suite",""),x.get("test_id",""),x.get("test_name",""),x["status"],f'{x.get("duration_s",0):.2f}',x.get("defect_id",""),x.get("evidence","")] for x in cases]
+    data=[[Paragraph(escape(str(v if v is not None else "")),head_style if ri==0 else cell_style) for v in row] for ri,row in enumerate(raw)]
+    story.append(Table(data,repeatRows=1,colWidths=[80,75,210,65,55,90,140],splitByRow=1,style=TableStyle([("BACKGROUND",(0,0),(-1,0),colors.HexColor("#17365D")),("GRID",(0,0),(-1,-1),.3,colors.grey),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),4),("RIGHTPADDING",(0,0),(-1,-1),4),("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4),("ROWBACKGROUNDS",(0,1),(-1,-1),[colors.white,colors.HexColor("#EEF3F8")])])))
     story += [Paragraph("6. Defects, risks and exclusions",st["Heading2"]),Paragraph("Review failed, errored and blocked tests above. No defect record supplied is not evidence that no defects exist.",st["BodyText"]),Paragraph("7. QA recommendation and limitations",st["Heading2"]),Paragraph("A QA lead must review evidence and complete the release recommendation. Missing artifacts are NOT RUN. Performance values apply only to the supplied workload and environment.",st["BodyText"])]
     SimpleDocTemplate(str(path),pagesize=landscape(A4),rightMargin=24,leftMargin=24,topMargin=24,bottomMargin=24).build(story)
 
