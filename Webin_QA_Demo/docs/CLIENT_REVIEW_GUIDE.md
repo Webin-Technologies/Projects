@@ -11,7 +11,7 @@ Use this guide to review how Webin Technologies approaches quality delivery. The
 | 2 min | [Demo requirements](../manual-qa/DEMO_REQUIREMENTS.md), [test cases](../manual-qa/DETAILED_TEST_CASES.csv) and [traceability](../manual-qa/TRACEABILITY.md) | How business requirements become testable and traceable coverage |
 | 4 min | Playwright, Selenium and REST Assured projects | What is automated, why these cases are selected and how failures are diagnosed |
 | 2 min | PostgreSQL lab and JMeter plan | DB testing is a separate lab; performance requires an authorized controlled run |
-| 3 min | [Report reference](QA_REPORT_CATALOG_AND_SAMPLES.md) and generated artifacts | What the client receives and how results link to raw evidence |
+| 3 min | [Report reference](QA_REPORT_REFERENCE.md) and generated artifacts | What the client receives and how results link to raw evidence |
 | 2 min | [QA sign-off](templates/QA_SIGNOFF_TEMPLATE.md) | How residual risks are communicated and who makes the release decision |
 
 ## What the client should be able to verify
