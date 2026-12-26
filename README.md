@@ -12,7 +12,7 @@ Webin Technologies demonstrates a structured QA delivery approach covering disco
 4. **[Evidence and defect process](Webin_QA_Demo/manual-qa/EVIDENCE_CAPTURE_GUIDE.md)** — reproducible proof, defect reporting and retesting.
 5. **[QA Report Reference](Webin_QA_Demo/docs/QA_REPORT_REFERENCE.md)** · **[View Detailed Execution Reports](https://webin-technologies.github.io/Projects/)** — open the report contents and required sections for functional, UI, API, database, performance, mobile and sign-off.
 
-   **[Download execution reports (PDF, Word and Excel)](https://github.com/Webin-Technologies/Projects/actions/workflows/webin-qa-demo.yml)** — open the latest successful run and download its consolidated report artifact.
+   **[Download execution reports (PDF, Word and Excel)](https://webin-technologies.github.io/Projects/downloads.html)** — open the latest successful run and download its consolidated report artifact.
 6. **[QA sign-off](Webin_QA_Demo/docs/templates/QA_SIGNOFF_TEMPLATE.md)** — release recommendation, residual risk and approval.
 7. **[Local execution runbook](Webin_QA_Demo/docs/LOCAL_EXECUTION_RUNBOOK.md)** — run the sample project and generate reports.
 
