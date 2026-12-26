@@ -24,54 +24,27 @@ Projects/
 │   └── selenium/                       # Java Selenium tests
 ├── api-testing/                        # REST Assured tests
 ├── performance/jmeter/                 # JMeter test plan and instructions
+├── docs/LOCAL_EXECUTION_GUIDE.md       # Step-by-step VS Code guide
+├── reports/DEMO_TEST_REPORT.md         # Transparent execution report
 └── .github/workflows/qa-demo.yml       # CI workflow
 ```
 
 ## Run locally
 
-Prerequisites: Node.js 20+, Java 17+, Maven 3.9+ and Apache JMeter 5.6+ (for performance testing).
+For complete Windows/macOS/Linux setup and execution instructions, see [VS Code Local Execution Guide](docs/LOCAL_EXECUTION_GUIDE.md).
 
-### Start the sample app
+Quick start:
 
 ```bash
 cd sample-app
 npm start
 ```
 
-Open http://localhost:3000. Health endpoint: http://localhost:3000/health.
+Open http://localhost:3000. Then run the Playwright, Selenium and API suites using the commands in the execution guide. The JMeter plan and safe run instructions are in [performance/jmeter/README.md](performance/jmeter/README.md).
 
-### Playwright
+## Test report
 
-```bash
-cd ui-automation/playwright
-npm install
-npx playwright install chromium
-npm test
-```
-
-### Selenium
-
-Keep the sample app running, then:
-
-```bash
-cd ui-automation/selenium
-mvn test
-```
-
-Selenium Manager resolves the browser driver. A compatible Chrome/Chromium browser is required.
-
-### API tests
-
-Keep the sample app running, then:
-
-```bash
-cd api-testing
-mvn test
-```
-
-### JMeter
-
-See [performance/jmeter/README.md](performance/jmeter/README.md). Start with its low-volume localhost smoke profile. Only test systems you own or have explicit written authorization to test. A localhost run is a functional demonstration, not a capacity benchmark.
+See [Demo Test Report](reports/DEMO_TEST_REPORT.md) for implemented coverage, execution status, and the evidence/metrics to capture. Actual pass rates and performance metrics are intentionally left pending until measured in a real run.
 
 ## CI
 
