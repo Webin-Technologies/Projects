@@ -18,6 +18,10 @@ A public, reproducible demonstration of end-to-end quality engineering across UI
 
 A comprehensive, self-contained QA portfolio project covering manual QA, mobile testing, UI automation, API testing and automation, database testing and automation, performance testing, reporting and CI. See [Webin_QA_Demo](Webin_QA_Demo/README.md) for the project guide, prerequisites and honest execution status.
 
+## Featured project: Webin QA Demo
+
+A comprehensive, self-contained QA portfolio project covering manual QA, mobile testing, UI automation, API testing and automation, database testing and automation, performance testing, reporting and CI. See [Webin_QA_Demo](Webin_QA_Demo/README.md) for the project guide, prerequisites and honest execution status.
+
 ## Structure
 
 ```text
