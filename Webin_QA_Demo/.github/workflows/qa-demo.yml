@@ -85,3 +85,21 @@ jobs:
           DB_USER: postgres
           DB_PASSWORD: postgres
         run: mvn -B test
+      - name: Collect database test results
+        if: always()
+        run: |
+          mkdir -p ../../test-results/database ../../reports/generated
+          find target/surefire-reports -name '*.xml' -exec cp {} ../../test-results/database/ \\; 2>/dev/null || true
+          cd ../..
+          python -m pip install -r reports/requirements.txt
+          python reports/generate_reports.py --artifacts test-results --output reports/generated --commit "$GITHUB_SHA" --environment "GitHub Actions / Ubuntu / PostgreSQL 16 / Java 17"
+      - name: Upload database test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webin-qa-demo-database-reports
+          path: |
+            Webin_QA_Demo/test-results/**
+            Webin_QA_Demo/reports/generated/**
+            Webin_QA_Demo/database-testing/target/surefire-reports/**
+          if-no-files-found: warn
