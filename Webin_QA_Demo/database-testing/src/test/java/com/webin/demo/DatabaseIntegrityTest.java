@@ -9,6 +9,7 @@ class DatabaseIntegrityTest {
     String user=System.getenv().getOrDefault("DB_USER","postgres");
     String password=System.getenv().getOrDefault("DB_PASSWORD","");
     connection=DriverManager.getConnection(url,user,password);
+    connection.setAutoCommit(false);
   }
   @Test void canInsertAndReadProduct() throws Exception {
     long id;
@@ -19,7 +20,7 @@ class DatabaseIntegrityTest {
     try(PreparedStatement ps=connection.prepareStatement("SELECT name,price,stock FROM products WHERE id=?")) {
       ps.setLong(1,id); try(ResultSet rs=ps.executeQuery()){ assertTrue(rs.next()); assertEquals("JDBC automation product",rs.getString("name")); assertEquals(2,rs.getInt("stock")); }
     }
-    try(PreparedStatement ps=connection.prepareStatement("DELETE FROM products WHERE id=?")){ ps.setLong(1,id); assertEquals(1,ps.executeUpdate()); }
+    connection.rollback();
   }
   @Test void negativeStockIsRejected() throws Exception {
     assertThrows(SQLException.class,()->{ try(PreparedStatement ps=connection.prepareStatement("INSERT INTO products(name,price,stock) VALUES (?,?,?)")){ ps.setString(1,"Invalid stock"); ps.setBigDecimal(2,new java.math.BigDecimal("10.00")); ps.setInt(3,-1); ps.executeUpdate(); } });
