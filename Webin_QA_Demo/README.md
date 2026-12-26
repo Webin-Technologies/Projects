@@ -22,7 +22,7 @@ For a short review meeting, use the [Client Review Guide](docs/CLIENT_REVIEW_GUI
 
 | Capability | Implementation / asset | Honest status boundary |
 |---|---|---|
-| Requirements and manual QA | Requirement baseline, scenarios, 14 detailed cases, test data, execution log, defect/evidence standards and traceability | Designed; local execution evidence is pending |
+| Requirements and manual QA | Requirement baseline, scenarios, 30 detailed cases, test data, execution log, defect/evidence standards and traceability | Designed; local execution evidence is pending |
 | Web UI automation | Playwright TypeScript and Selenium Java | Implemented; verify local and CI runs |
 | API testing | Postman collection and REST Assured/JUnit | Implemented; uses sample API's in-memory data |
 | Database testing | PostgreSQL schema, SQL checks and JDBC/JUnit | Separate database lab; PostgreSQL required |
