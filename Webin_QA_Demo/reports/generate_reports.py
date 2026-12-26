@@ -73,6 +73,7 @@ def load_manual(artifact_dir: Path):
         for row in csv.DictReader(f):
             name = row.get("suite") or "Manual QA"
             status = (row.get("status") or "NOT_RUN").strip().upper()
+            status = {"PASS": "PASSED", "FAIL": "FAILED"}.get(status, status)
             if status not in {"PASSED","FAILED","BLOCKED","SKIPPED","NOT_RUN"}: status = "NOT_RUN"
             suites[name].append({
                 "suite": name, "test_id": row.get("test_id",""),
@@ -111,7 +112,7 @@ def load_jmeter(artifact_dir: Path):
 
 def summarize(cases):
     c=Counter(x["status"] for x in cases)
-    total=len(cases); executed=sum(c[x] for x in ("PASSED","FAILED","ERROR","SKIPPED"))
+    total=len(cases); executed=sum(c[x] for x in ("PASSED","FAILED","ERROR"))
     return {"total":total,"passed":c["PASSED"],"failed":c["FAILED"]+c["ERROR"],
             "skipped":c["SKIPPED"],"blocked":c["BLOCKED"],"not_run":c["NOT_RUN"],
             "executed":executed,"pass_rate":(c["PASSED"]/executed*100 if executed else None),
