@@ -1,0 +1,5 @@
+requirement_id,requirement_title,user_story_id,user_story,acceptance_criteria_id,acceptance_criteria,priority,status
+REQ-001,User login,US-001,"As a registered customer I want to log in so I can access my account",AC-001,"Given an active account when valid credentials are submitted then the customer is authenticated and redirected to the account page",High,ILLUSTRATIVE
+REQ-002,Invalid login handling,US-002,"As a customer I want clear feedback when login fails so I can correct my input",AC-002,"Given invalid credentials when login is submitted then access is denied and a safe error message is shown",High,ILLUSTRATIVE
+REQ-003,Cart quantity,US-003,"As a customer I want to change cart quantities so I can update my order",AC-003,"Given an item in the cart when quantity changes to a valid value then item subtotal and cart total are recalculated",High,ILLUSTRATIVE
+REQ-004,Product search,US-004,"As a customer I want to search the catalogue so I can find products",AC-004,"Given a search term when submitted then matching products are shown and no-match state is handled",Medium,ILLUSTRATIVE
