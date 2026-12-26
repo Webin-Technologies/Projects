@@ -1,16 +1,35 @@
-# Manual QA Test Plan
+# Manual and Cross-Discipline QA Test Plan
 
 ## Objective
-Validate the synthetic storefront's core product browsing and API behaviour across supported browsers and viewport sizes.
+Validate the Webin demo storefront and its supporting API, PostgreSQL lab, Android automation starter and JMeter workload. This plan separates test design from actual execution evidence.
 
-## Scope
-In scope: health endpoint, product list/detail/create, required-field validation, responsive layout, keyboard access and negative/error paths. Out of scope: payment processing, production authentication, security certification and production-scale capacity.
+## Scope and designed coverage
+The detailed case inventory contains 30 cases:
+- Storefront and functional UI: TC-001, TC-003 to TC-005, TC-016 to TC-017
+- API and validation: TC-002, TC-007 to TC-015, TC-020 to TC-021
+- Accessibility: TC-006, TC-018 to TC-019
+- Database: TC-022 to TC-024
+- Android/mobile: TC-025 to TC-027
+- Performance: TC-028 to TC-030
 
-## Entry and exit criteria
-Entry: app starts locally and /health returns UP. Exit: critical scenarios executed, defects logged with reproducible evidence, and unresolved high-severity issues explicitly reported. Test design alone is not execution.
+The inventory is a design baseline, not proof that any case has executed or passed.
 
-## Environment record
-Record OS, browser/device, app commit, Node version, database version where relevant, and test data before execution.
+## Entry criteria
+- Sample app starts and GET /health returns HTTP 200 with status UP.
+- PostgreSQL schema is deployed before database cases.
+- Android device/emulator and Appium server are available before Appium cases.
+- Performance target is owned or explicitly authorized and workload/thresholds are agreed before JMeter execution.
+- Test data, environment and build are recorded.
 
-## Deliverables
-Completed execution matrix, defect log, screenshots/video, API request/response evidence, DB query output and JMeter dashboard where applicable.
+## Exit criteria
+- In-scope critical cases have an execution status and evidence.
+- Failed cases have reproducible defect records.
+- Blocked, skipped and not-run cases are explained.
+- Coverage and outstanding risks are reviewed.
+- QA recommendation is recorded separately from release-owner Go/No-Go.
+
+## Environment and evidence
+Record OS, browser/device and versions, app build/commit, Node/Java versions, database version, JMeter version, workload parameters, tester and execution timestamp. Retain sanitized request/response evidence, screenshots, traces, logs, SQL output and JMeter JTL/dashboard as applicable.
+
+## Known boundaries
+The API sample app uses in-memory data; PostgreSQL lab is separate. Android Appium starter is session/UI-hierarchy smoke only. iOS is manual checklist only. JMeter plan is a demo workload and cannot substantiate production capacity.
