@@ -1,9 +1,9 @@
 test_id,test_name,suite,status,actual_result,defect_id,environment,executed_by,executed_at,evidence,cycle_id,build,device_browser,notes
 TC-001,Verify landing page content,Manual QA,NOT_RUN,,,,,,,,,,
 TC-002,Verify product list API contract,API QA,NOT_RUN,,,,,,,,,,
-TC-003,Verify seeded products display in storefront,Manual QA,NOT_RUN,,,,,,,,,,
+TC-003,Verify seeded products display in storefront,UI QA,NOT_RUN,,,,,,,,,,
 TC-004,Verify displayed price and stock match API,Manual QA,NOT_RUN,,,,,,,,,,
-TC-005,Verify add-to-cart confirmation for product,Manual QA,NOT_RUN,,,,,,,,,,
+TC-005,Verify add-to-cart confirmation for product,UI QA,NOT_RUN,,,,,,,,,,
 TC-006,Verify add-to-cart using keyboard,Accessibility QA,NOT_RUN,,,,,,,,,,
 TC-007,Retrieve existing product by ID,API QA,NOT_RUN,,,,,,,,,,
 TC-008,Unknown product ID returns 404,API QA,NOT_RUN,,,,,,,,,,
