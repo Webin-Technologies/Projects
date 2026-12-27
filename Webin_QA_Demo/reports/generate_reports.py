@@ -201,7 +201,9 @@ def write_xlsx(path,cases,suites,perf,samples):
     perfws=w.create_sheet("JMeter Performance");perfws.append(["Metric","Value","Unit"])
     for k,v in perf.items():perfws.append([k,v,"ms" if k.endswith("_ms") else "%" if k.endswith("_pct") else "samples/sec" if k=="throughput_per_sec" else "samples"])
     raw=w.create_sheet("JMeter Samples");raw.append(["Sampler","Success","Elapsed ms","Latency ms","Timestamp ms","Response code","Thread","Source"])
-    for x in samples:raw.append([x["label"],x["success"],x["elapsed_ms"],x["latency_ms"],x["timestamp_ms"],x["response_code"],x["thread"],x["source"]])
+    sample_limit=500
+    for x in samples[:sample_limit]:raw.append([x["label"],x["success"],x["elapsed_ms"],x["latency_ms"],x["timestamp_ms"],x["response_code"],x["thread"],x["source"]])
+    raw["J1"]="Export note"; raw["J2"]=f"Showing first {min(len(samples),sample_limit)} of {len(samples)} JMeter samples. Full raw JTL remains in the workflow artifact."
     for sh in w.worksheets:
         sh.freeze_panes="A2"
         if sh.max_row>1:sh.auto_filter.ref=sh.dimensions
