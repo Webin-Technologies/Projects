@@ -325,6 +325,7 @@ def main():
     by=load_manual(a.artifacts)
     automated=load_junit(a.artifacts)
     indexed={x.get("test_id"):x for items in by.values() for x in items if x.get("test_id")}
+    supplemental_automation=[]
     for discipline,items in automated.items():
         for result in items:
             mapped=AUTO_CASE_MAP.get((result.get("test_name",""),discipline))
@@ -340,7 +341,8 @@ def main():
                 target["source"]="; ".join(sorted(set([x for x in target.get("source","").split("; ") if x]+[result.get("source","")])))
                 target.setdefault("automation_evidence",[]).append({"discipline":discipline,"test_name":result.get("test_name"),"status":current,"duration_s":result.get("duration_s",0),"details":result.get("details","")})
             else:
-                by[discipline].append(result)
+                # Keep unmatched automation visible without inflating the canonical manual test inventory.
+                supplemental_automation.append(result)
     samples=load_jmeter(a.artifacts)
     if samples:
         # Correlate each JMeter sampler to the canonical performance inventory.
@@ -379,9 +381,10 @@ def main():
     write_docx(a.output/"consolidated-qa-report.docx","Consolidated QA Report",cases,suites,perf,samples,metadata,charts,"Consolidated QA")
     write_pdf(a.output/"consolidated-qa-report.pdf","Consolidated QA Report",cases,perf,samples,metadata,charts,"Consolidated QA")
     write_xlsx(a.output/"consolidated-qa-report.xlsx",cases,suites,perf,samples)
-    (a.output/"summary.json").write_text(json.dumps({"metadata":metadata,"suites":suites,"performance":perf},indent=2),encoding="utf-8")
+    (a.output/"summary.json").write_text(json.dumps({"metadata":metadata,"suites":suites,"performance":perf,"supplemental_automation_count":len(supplemental_automation)},indent=2),encoding="utf-8")
+    (a.output/"supplemental-automation.json").write_text(json.dumps({"description":"Automated test results not mapped to canonical manual test IDs. These records are retained separately and excluded from planned/manual inventory counts.","count":len(supplemental_automation),"tests":supplemental_automation},indent=2),encoding="utf-8")
     write_html(a.output/"index.html",cases,suites,perf,samples,metadata,charts)
     write_downloads(a.output/"downloads.html",suites)
-    print(f"Generated {len(list(a.output.iterdir()))} report assets in {a.output}; test cases={len(cases)}; JMeter samples={len(samples)}")
+    print(f"Generated {len(list(a.output.iterdir()))} report assets in {a.output}; canonical test cases={len(cases)}; supplemental automation={len(supplemental_automation)}; JMeter samples={len(samples)}")
 
 if __name__=="__main__":main()
