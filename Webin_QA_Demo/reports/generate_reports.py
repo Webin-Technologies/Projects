@@ -215,7 +215,7 @@ def write_xlsx(path,cases,suites,perf,samples):
 def write_html(path, cases, suites, perf, samples, metadata, charts):
     """Create a browser-viewable interactive QA report dashboard."""
     payload = json.dumps({"metadata": metadata, "suites": suites, "performance": perf,
-                          "cases": cases, "samples": samples,
+                          "cases": cases, "samples": samples[:500], "samples_total": len(samples),
                           "charts": {k: Path(v).name for k, v in charts.items()}},
                          ensure_ascii=False).replace("</", "<\\/")
     template = """<!doctype html><html lang="en"><head><meta charset="utf-8">
@@ -256,12 +256,13 @@ footer{padding:22px 0;color:var(--muted);font-size:12px}
 var D=JSON.parse(document.getElementById('data').textContent);
 function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fmt(v){return v==null?'N/A':Number(v).toFixed(2)}
+function fmtPct(v){return v==null?'N/A':Number(v).toFixed(2)+'%'}
 document.getElementById('meta').innerHTML=Object.keys(D.metadata).map(function(k){return '<span><b>'+esc(k)+':</b> '+esc(D.metadata[k])+'</span>'}).join('');
 var totals={planned:0,executed:0,passed:0,failed:0,blocked:0,skipped:0,not_run:0};
 Object.keys(D.suites).forEach(function(k){Object.keys(totals).forEach(function(x){totals[x]+=(D.suites[k][x]||0)})});
 var metricNames=[['Planned','planned'],['Executed','executed'],['Passed','passed'],['Failed / Error','failed'],['Blocked','blocked'],['Skipped','skipped'],['Not run','not_run']];
 document.getElementById('metrics').innerHTML=metricNames.map(function(x){return '<div class="metric"><small>'+x[0]+'</small><strong>'+totals[x[1]]+'</strong></div>'}).join('');
-document.getElementById('suites').innerHTML=Object.keys(D.suites).map(function(n){var s=D.suites[n];return '<article class="suite"><h3>'+esc(n)+'</h3><p>Planned: '+s.planned+' · Executed: '+s.executed+'</p><p>Passed: '+s.passed+' · Failed: '+s.failed+' · Blocked: '+s.blocked+'</p><p>Skipped: '+s.skipped+' · Not run: '+s.not_run+'</p><p>Pass rate: '+fmt(s.pass_rate_pct)+'% · Completion: '+fmt(s.completion_pct)+'%</p></article>'}).join('');
+document.getElementById('suites').innerHTML=Object.keys(D.suites).map(function(n){var s=D.suites[n];return '<article class="suite"><h3>'+esc(n)+'</h3><p>Planned: '+s.planned+' · Executed: '+s.executed+'</p><p>Passed: '+s.passed+' · Failed: '+s.failed+' · Blocked: '+s.blocked+'</p><p>Skipped: '+s.skipped+' · Not run: '+s.not_run+'</p><p>Pass rate: '+fmtPct(s.pass_rate_pct)+' · Completion: '+fmtPct(s.completion_pct)+'</p></article>'}).join('');
 document.getElementById('charts').innerHTML=Object.keys(D.charts).map(function(k){return '<h3>'+esc(k)+'</h3><img class="chart" src="'+esc(D.charts[k])+'" alt="'+esc(k)+' chart">' }).join('')||'<p>No chart data available.</p>';
 document.getElementById('perf').innerHTML=Object.keys(D.performance||{}).map(function(k){return '<span class="pill">'+esc(k)+': '+fmt(D.performance[k])+'</span> '}).join('')||'<p>No JMeter JTL supplied. Performance execution is NOT RUN.</p>';
 var sel=document.getElementById('suite');Array.from(new Set(D.cases.map(function(x){return x.suite||'Unknown'}))).forEach(function(n){sel.add(new Option(n,n))});
@@ -270,6 +271,7 @@ var rows=D.cases.filter(function(x){return (!su||x.suite===su)&&(!st||x.status==
 document.getElementById('cases').innerHTML=rows.map(function(x){return '<tr><td>'+esc(x.suite)+'</td><td>'+esc(x.test_id)+'</td><td>'+esc(x.test_name)+'</td><td><span class="pill '+esc(x.status)+'">'+esc(x.status)+'</span></td><td>'+fmt(x.duration_s)+' s</td><td>'+esc(x.details||x.source)+(x.defect_id?' · Defect: '+esc(x.defect_id):'')+(x.evidence?' · Evidence: '+esc(x.evidence):'')+'</td></tr>'}).join('')||'<tr><td colspan="6">No matching test records.</td></tr>'}
 ['search','suite','status'].forEach(function(id){document.getElementById(id).addEventListener('input',render)});render();
 document.getElementById('samples').innerHTML=(D.samples||[]).map(function(x){return '<tr><td>'+esc(x.label)+'</td><td>'+x.success+'</td><td>'+x.elapsed_ms+'</td><td>'+x.latency_ms+'</td><td>'+esc(x.response_code)+'</td><td>'+esc(x.thread)+'</td></tr>'}).join('')||'<tr><td colspan="6">No JMeter samples supplied.</td></tr>';
+if(D.samples_total>(D.samples||[]).length){document.querySelector('#samples').closest('.panel').querySelector('h2').textContent='Performance details (showing first '+(D.samples||[]).length+' of '+D.samples_total+' samples)';}
 </script></body></html>"""
     path.write_text(template.replace("__DATA__", payload), encoding="utf-8")
 
@@ -277,6 +279,8 @@ AUTO_CASE_MAP = {
     ("store displays seeded products", "UI QA"): "TC-003",
     ("add-to-cart action provides confirmation", "UI QA"): "TC-005",
     ("small mobile viewport has no document-level horizontal overflow", "UI QA"): "TC-016",
+    ("cart buttons have product-specific accessible names", "UI QA"): "TC-019",
+    ("malformed JSON returns a controlled 400 response", "UI QA"): "TC-020",
     ("seededProductIsVisible", "UI QA"): "TC-003",
     ("addToCartShowsConfirmation", "UI QA"): "TC-005",
     ("health", "API QA"): "TC-015",
@@ -337,7 +341,26 @@ def main():
                 by[discipline].append(result)
     samples=load_jmeter(a.artifacts)
     if samples:
-        by["Performance QA"]=[{"suite":"Performance QA","test_id":"JMETER","test_name":"JMeter sample aggregate","status":"PASSED" if all(x["success"] for x in samples) else "FAILED","duration_s":0,"details":f'{len(samples)} samples; failed={sum(not x["success"] for x in samples)}',"source":"JTL"}]
+        # Correlate each JMeter sampler to the canonical performance inventory.
+        # TC-030 is the aggregate response-code/error check across both samplers.
+        by_id = {x.get("test_id"): x for items in by.values() for x in items if x.get("test_id")}
+        sampler_cases = {"GET health": "TC-028", "GET products": "TC-029"}
+        for label, test_id in sampler_cases.items():
+            matched = [x for x in samples if x.get("label") == label]
+            target = by_id.get(test_id)
+            if target and matched:
+                failed = sum(not x["success"] for x in matched)
+                target["status"] = "PASSED" if failed == 0 else "FAILED"
+                target["actual_result"] = f'{len(matched)} samples; failed={failed}'
+                target["details"] = target["actual_result"]
+                target["source"] = "JMeter JTL"
+        aggregate = by_id.get("TC-030")
+        if aggregate:
+            failed = sum(not x["success"] for x in samples)
+            aggregate["status"] = "PASSED" if failed == 0 else "FAILED"
+            aggregate["actual_result"] = f'{len(samples)} total samples; failed={failed}'
+            aggregate["details"] = aggregate["actual_result"]
+            aggregate["source"] = "JMeter JTL"
     for name in KNOWN:by.setdefault(name,[])
     cases=[x for items in by.values() for x in items]
     suites={name:summary(items) for name,items in by.items()}
