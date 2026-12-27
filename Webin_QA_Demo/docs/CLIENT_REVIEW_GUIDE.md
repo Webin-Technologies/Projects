@@ -31,14 +31,14 @@ Use this guide to review how Webin Technologies approaches quality delivery. The
 - Screenshots, logs, traces and defect references where relevant
 - Generated report and reviewer notes
 
-A green CI run proves only the checks executed in that workflow. Appium/mobile and JMeter remain separate controlled runs unless their real artifacts are supplied. Untouched manual rows remain NOT_RUN.
+A green CI run proves only the checks executed in that workflow. The current workflow runs a conservative JMeter smoke workload against its own local demo app; it is not a benchmark or capacity claim. Appium/mobile remains a separate controlled run. Untouched manual rows remain NOT_RUN.
 
 ## Known boundaries
 - Synthetic demo app; not production software.
 - API product data is in memory; PostgreSQL lab is independent.
 - Android Appium starter is a session smoke test, not full app-specific coverage.
 - iOS coverage is a manual checklist; no iOS automation is claimed.
-- Performance results are unavailable until an authorized workload is executed.
+- CI publishes a low-volume JMeter integration smoke result; any benchmark or capacity conclusion requires a separately agreed workload and environment.
 - Security, accessibility, visual regression and broad cross-device coverage require explicit scope and implementation.
 
 ## Engagement discovery
