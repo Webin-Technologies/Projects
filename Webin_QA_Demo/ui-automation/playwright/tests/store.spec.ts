@@ -19,11 +19,12 @@ test('small mobile viewport has no document-level horizontal overflow', async ({
 
 test('product names are rendered as text, not executable markup', async ({ page, request }) => {
   const marker = 'webin-xss-marker';
-  const created = await request.post('/api/products', { data: { name: '<img src=x onerror="window[\\''+marker+'\\']=1">', price: 1, stock: 0 } });
+  const payload = "<img src=x onerror=\"window['"+marker+"']=1\">";
+  const created = await request.post('/api/products', { data: { name: payload, price: 1, stock: 0 } });
   expect(created.status()).toBe(201);
   await page.goto('/');
   await expect(page.locator('#products img')).toHaveCount(0);
-  await expect(page.locator('#products')).toContainText('<img src=x onerror="window[\\''+marker+'\\']=1">');
+  await expect(page.locator('#products')).toContainText(payload);
   expect(await page.evaluate((key) => (window as any)[key], marker)).toBeUndefined();
 });
 
