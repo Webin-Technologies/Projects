@@ -46,11 +46,11 @@ GitHub Actions artifacts
 | Android | Appium starter | Session/device connectivity smoke | Not full app-specific coverage |
 | iOS | Manual checklist | Manual device test planning | No iOS automation |
 | Performance | JMeter plan | Workload design and metric collection | Execute only with authorization |
-| CI | GitHub Actions | Repeatable supported suites | Does not run mobile or JMeter workload |
+| CI | GitHub Actions | Playwright, REST Assured, Selenium, PostgreSQL/JDBC and a conservative JMeter smoke workload | JMeter is a 2-VU local-demo integration smoke test, not a benchmark; mobile is not run in CI |
 | Reporting | Python generator | Artifact-based reporting | Quality depends on supplied artifacts |
 
 ## CI scope
-The workflow runs Playwright, REST Assured, Selenium and the PostgreSQL/JDBC suite in separate jobs, then attempts to combine downloaded artifacts into a consolidated report. Inspect the latest GitHub Actions run before claiming the pipeline is green. A workflow configuration alone is not execution evidence.
+The workflow runs Playwright, REST Assured, Selenium and the PostgreSQL/JDBC suite in separate jobs, then combines downloaded artifacts, including JMeter JTL samples, into a consolidated report. Inspect the latest GitHub Actions run before claiming the pipeline is green. A workflow configuration alone is not execution evidence.
 
 ## Extension points
 - Add contract/schema validation for APIs.
