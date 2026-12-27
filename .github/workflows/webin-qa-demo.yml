@@ -29,14 +29,22 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
-      - name: Install app dependencies
-        run: cd sample-app && npm install
+      - name: Install app dependencies reproducibly
+        run: |
+          cd sample-app
+          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts; fi
+          npm ci
       - name: Start sample app
         run: cd sample-app && (npm start > /tmp/webin-demo.log 2>&1 &)
       - name: Wait for app health
         run: npx --yes wait-on http://127.0.0.1:3100/health
       - name: Playwright tests
-        run: cd ui-automation/playwright && npm install && npx playwright install --with-deps chromium && npm test
+        run: |
+          cd ui-automation/playwright
+          if [ ! -f package-lock.json ]; then npm install --package-lock-only --ignore-scripts; fi
+          npm ci
+          npx playwright install --with-deps chromium
+          npm test
       - name: API automation
         run: cd api-testing && mvn -B test
       - name: Selenium UI automation
@@ -51,6 +59,15 @@ jobs:
           cp manual-qa/EXECUTION_LOG_TEMPLATE.csv test-results/manual-execution.csv
           python -m pip install -r reports/requirements.txt
           python reports/generate_reports.py --artifacts test-results --output reports/generated --commit "$GITHUB_SHA" --environment "GitHub Actions / Ubuntu / Node 20 / Java 17"
+      - name: Upload npm dependency lockfiles
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webin-qa-demo-npm-lockfiles
+          path: |
+            Webin_QA_Demo/sample-app/package-lock.json
+            Webin_QA_Demo/ui-automation/playwright/package-lock.json
+          if-no-files-found: warn
       - name: Upload test reports
         if: always()
         uses: actions/upload-artifact@v4
