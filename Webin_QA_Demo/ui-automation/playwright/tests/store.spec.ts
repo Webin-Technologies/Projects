@@ -32,7 +32,6 @@ test('malformed JSON returns a controlled 400 response', async ({ request }) => 
     headers: { 'content-type': 'application/json' }
   });
   expect(response.status()).toBe(400);
-  await expect(response).toBeOK().catch(() => {});
   expect(await response.json()).toEqual({ error: 'Malformed JSON request body' });
 });
 
